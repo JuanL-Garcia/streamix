@@ -1,0 +1,298 @@
+.card-heading {
+  margin-bottom: 34px;
+  text-align: center;
+}
+
+.card-heading h1 {
+  margin: 0 0 9px;
+  color: #f7f8ff;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.card-heading p {
+  margin: 0;
+  color: #a8c5eb;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.fields {
+  display: grid;
+  gap: 15px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 58px;
+  padding: 0 16px;
+  border: 1px solid #234775;
+  border-radius: 12px;
+  background: rgb(1 12 30 / 60%);
+  color: #8eafe0;
+  transition: border-color 160ms, box-shadow 160ms;
+}
+
+.field:focus-within {
+  border-color: #00baff;
+  box-shadow: 0 0 0 3px rgb(0 186 255 / 12%);
+}
+
+.field > svg,
+.password-toggle svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  padding: 18px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f4f8ff;
+  font: inherit;
+  font-size: 15px;
+}
+
+.field input::placeholder {
+  color: #8eafe0;
+  opacity: 1;
+}
+
+.field input:autofill {
+  box-shadow: 0 0 0 1000px #051329 inset;
+  -webkit-text-fill-color: #f4f8ff;
+}
+
+.password-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8eafe0;
+  cursor: pointer;
+}
+
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 32px;
+}
+
+.register-options {
+  display: grid;
+  gap: 14px;
+  margin: 25px 0 30px;
+}
+
+.check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: #b4ccec;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.check-label input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: #009bff;
+  cursor: pointer;
+}
+
+.text-button,
+.check-label a {
+  color: #00b6ff;
+  text-decoration: none;
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.text-button:hover,
+.check-label a:hover {
+  color: #69d9ff;
+  text-decoration: underline;
+}
+
+.submit-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 15px 48px;
+  border: 1px solid #00d5ff;
+  border-radius: 19px;
+  background: linear-gradient(115deg, #007dff, #0648ff);
+  box-shadow:
+    0 0 22px rgb(0 109 255 / 40%),
+    inset 0 0 10px rgb(0 216 255 / 25%);
+  color: white;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms, box-shadow 160ms;
+}
+
+.submit-button:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 0 28px rgb(0 149 255 / 50%);
+}
+
+.button-arrow {
+  position: absolute;
+  right: 22px;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 32px 0 22px;
+  color: #8eafe0;
+  font-size: 14px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #263f61;
+}
+
+.social-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.social-buttons button {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 96px;
+  height: 56px;
+  padding: 0 8px;
+  border: 1px solid #213d63;
+  border-radius: 12px;
+  background: rgb(3 14 32 / 65%);
+  color: #e3edff;
+  font: inherit;
+}
+
+.social-buttons button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.google-mark {
+  font-size: 30px;
+  font-weight: 800;
+  color: #4285f4;
+}
+
+.facebook-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #087cff;
+  color: #031126;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.switch-mode {
+  margin: 28px 0 0;
+  color: #abc8ec;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.switch-mode button {
+  margin-left: 6px;
+  font-weight: 600;
+}
+
+.form-message {
+  margin: 0 0 18px;
+  color: #b7e5ff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-error {
+  color: #ff9fae;
+}
+
+button:focus-visible,
+a:focus-visible,
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid #66d9ff;
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 540px) {
+  .card-heading h1 {
+    font-size: 27px;
+  }
+
+  .login-options {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

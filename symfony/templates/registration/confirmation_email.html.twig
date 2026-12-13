@@ -1,0 +1,327 @@
+{% trans_default_domain 'messages' %}
+{% set locale = emailLocale|default('es') %}
+{% set expiration = expiresAtMessageKey|trans(
+    expiresAtMessageData,
+    'VerifyEmailBundle',
+    locale
+) %}
+
+<!DOCTYPE html>
+<html
+    lang="{{ locale }}"
+    xmlns:v="urn:schemas-microsoft-com:vml"
+    xmlns:o="urn:schemas-microsoft-com:office:office"
+>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>{{ 'email.verify.subject'|trans({}, 'messages', locale) }}</title>
+
+    <!--[if mso]>
+    <xml>
+        <o:OfficeDocumentSettings>
+            <o:AllowPNG/>
+            <o:PixelsPerInch>96</o:PixelsPerInch>
+        </o:OfficeDocumentSettings>
+    </xml>
+    <![endif]-->
+</head>
+
+<body
+    bgcolor="#020817"
+    style="margin:0; padding:0; width:100%; background-color:#020817;
+           -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;"
+>
+    {# Texto de vista previa en la bandeja de entrada. #}
+    <div
+        style="display:none; font-size:1px; line-height:1px;
+               max-height:0; max-width:0; opacity:0; overflow:hidden;
+               mso-hide:all;"
+    >
+        {{ 'email.verify.preheader'|trans({}, 'messages', locale) }}
+    </div>
+
+    <table
+        role="presentation"
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+        border="0"
+        bgcolor="#020817"
+        style="width:100%; border-collapse:collapse;
+               background-color:#020817;
+               mso-table-lspace:0pt; mso-table-rspace:0pt;"
+    >
+        <tr>
+            <td align="center" style="padding:32px 12px;">
+
+                <!--[if mso]>
+                <table role="presentation" width="600"
+                       cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                        <td>
+                <![endif]-->
+
+                <table
+                    role="presentation"
+                    width="100%"
+                    cellpadding="0"
+                    cellspacing="0"
+                    border="0"
+                    style="width:100%; max-width:600px;
+                           border-collapse:collapse;
+                           mso-table-lspace:0pt; mso-table-rspace:0pt;"
+                >
+                    {# Marca en texto: visible incluso sin cargar imágenes. #}
+                    <tr>
+                        <td
+                            align="center"
+                            style="padding:8px 12px 12px;
+                                   font-family:Arial, Helvetica, sans-serif;
+                                   font-size:32px; line-height:38px;
+                                   font-weight:bold; color:#FFFFFF;"
+                        >
+                            STREAM<span style="color:#00B8FF;">IX</span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td
+                            align="center"
+                            style="padding:0 12px 28px;
+                                   font-family:Arial, Helvetica, sans-serif;
+                                   font-size:11px; line-height:18px;
+                                   letter-spacing:3px; color:#A9C8EE;"
+                        >
+                            {{ 'email.verify.tagline'|trans({}, 'messages', locale) }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td
+                            bgcolor="#00B8FF"
+                            height="3"
+                            style="height:3px; font-size:0; line-height:0;
+                                   background-color:#00B8FF;"
+                        >&nbsp;</td>
+                    </tr>
+
+                    <tr>
+                        <td
+                            bgcolor="#07162E"
+                            style="padding:0; background-color:#07162E;
+                                   border-left:1px solid #17619A;
+                                   border-right:1px solid #17619A;
+                                   border-bottom:1px solid #17619A;"
+                        >
+                            <table
+                                role="presentation"
+                                width="100%"
+                                cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="width:100%; border-collapse:collapse;
+                                       mso-table-lspace:0pt;
+                                       mso-table-rspace:0pt;"
+                            >
+                                <tr>
+                                    <td
+                                        align="center"
+                                        style="padding:36px 24px 14px;
+                                               font-family:Arial, Helvetica, sans-serif;
+                                               font-size:28px; line-height:34px;
+                                               font-weight:bold; color:#FFFFFF;"
+                                    >
+                                        {{ 'email.verify.title'|trans({}, 'messages', locale) }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td
+                                        align="center"
+                                        style="padding:0 24px 28px;
+                                               font-family:Arial, Helvetica, sans-serif;
+                                               font-size:16px; line-height:25px;
+                                               color:#B6CDEB;"
+                                    >
+                                        {{ 'email.verify.text'|trans({}, 'messages', locale) }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td align="center" style="padding:0 20px 28px;">
+
+                                        <!--[if mso]>
+                                        <v:roundrect
+                                            xmlns:v="urn:schemas-microsoft-com:vml"
+                                            xmlns:w="urn:schemas-microsoft-com:office:word"
+                                            href="{{ signedUrl }}"
+                                            style="height:52px; v-text-anchor:middle; width:260px;"
+                                            arcsize="12%"
+                                            stroke="t"
+                                            strokecolor="#00C8FF"
+                                            fillcolor="#006BFF"
+                                        >
+                                            <w:anchorlock/>
+                                            <center
+                                                style="color:#FFFFFF;
+                                                       font-family:Arial, Helvetica, sans-serif;
+                                                       font-size:16px;
+                                                       font-weight:bold;"
+                                            >
+                                                {{ 'email.verify.button'|trans({}, 'messages', locale) }}
+                                            </center>
+                                        </v:roundrect>
+                                        <![endif]-->
+
+                                        <!--[if !mso]><!-->
+                                        <a
+                                            href="{{ signedUrl }}"
+                                            style="display:inline-block;
+                                                   width:260px;
+                                                   max-width:100%;
+                                                   background-color:#006BFF;
+                                                   border:1px solid #00C8FF;
+                                                   border-radius:8px;
+                                                   color:#FFFFFF;
+                                                   font-family:Arial, Helvetica, sans-serif;
+                                                   font-size:16px;
+                                                   font-weight:bold;
+                                                   line-height:52px;
+                                                   text-align:center;
+                                                   text-decoration:none;
+                                                   -webkit-text-size-adjust:none;"
+                                        >
+                                            {{ 'email.verify.button'|trans({}, 'messages', locale) }}
+                                        </a>
+                                        <!--<![endif]-->
+
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:0 24px 24px;">
+                                        <table
+                                            role="presentation"
+                                            width="100%"
+                                            cellpadding="0"
+                                            cellspacing="0"
+                                            border="0"
+                                            bgcolor="#0B2342"
+                                            style="width:100%; border-collapse:collapse;
+                                                   background-color:#0B2342;
+                                                   mso-table-lspace:0pt;
+                                                   mso-table-rspace:0pt;"
+                                        >
+                                            <tr>
+                                                <td
+                                                    align="center"
+                                                    style="padding:16px;
+                                                           font-family:Arial, Helvetica, sans-serif;
+                                                           font-size:14px; line-height:22px;
+                                                           color:#B6DFFF;"
+                                                >
+                                                    {{ 'email.verify.expiration'|trans(
+                                                        {'%duration%': expiration},
+                                                        'messages',
+                                                        locale
+                                                    ) }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td
+                                        align="center"
+                                        style="padding:0 24px 12px;
+                                               font-family:Arial, Helvetica, sans-serif;
+                                               font-size:13px; line-height:21px;
+                                               color:#9CB5D5;"
+                                    >
+                                        {{ 'email.verify.fallback'|trans({}, 'messages', locale) }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td
+                                        align="center"
+                                        style="padding:0 24px 26px;
+                                               font-family:Arial, Helvetica, sans-serif;
+                                               font-size:14px; line-height:22px;"
+                                    >
+                                        <a
+                                            href="{{ signedUrl }}"
+                                            style="color:#00B8FF; text-decoration:underline;"
+                                        >
+                                            {{ 'email.verify.fallback_link'|trans({}, 'messages', locale) }}
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td style="padding:0 24px;">
+                                        <table
+                                            role="presentation"
+                                            width="100%"
+                                            cellpadding="0"
+                                            cellspacing="0"
+                                            border="0"
+                                            style="width:100%; border-collapse:collapse;
+                                                   mso-table-lspace:0pt;
+                                                   mso-table-rspace:0pt;"
+                                        >
+                                            <tr>
+                                                <td
+                                                    height="1"
+                                                    bgcolor="#244160"
+                                                    style="height:1px; font-size:0;
+                                                           line-height:0;
+                                                           background-color:#244160;"
+                                                >&nbsp;</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td
+                                        align="center"
+                                        style="padding:22px 24px 30px;
+                                               font-family:Arial, Helvetica, sans-serif;
+                                               font-size:13px; line-height:21px;
+                                               color:#9CB5D5;"
+                                    >
+                                        {{ 'email.verify.ignore'|trans({}, 'messages', locale) }}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td
+                            align="center"
+                            style="padding:22px 20px 6px;
+                                   font-family:Arial, Helvetica, sans-serif;
+                                   font-size:12px; line-height:19px;
+                                   color:#829ABA;"
+                        >
+                            {{ 'email.verify.footer'|trans({}, 'messages', locale) }}
+                        </td>
+                    </tr>
+                </table>
+
+                <!--[if mso]>
+                        </td>
+                    </tr>
+                </table>
+                <![endif]-->
+
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

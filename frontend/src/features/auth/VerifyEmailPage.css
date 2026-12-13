@@ -1,0 +1,118 @@
+/** Estados visuales y distribución de la pantalla de verificación de correo. */
+.verification-card {
+  --result-color: #00c8ff;
+  --result-surface: rgb(0 168 255 / 10%);
+  text-align: center;
+}
+
+.verification-card--invalid {
+  --result-color: #ff9aad;
+  --result-surface: rgb(255 95 125 / 10%);
+}
+
+.verification-card--expired {
+  --result-color: #ffd08a;
+  --result-surface: rgb(255 180 80 / 10%);
+}
+
+.verification-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+}
+
+.verification-toolbar select {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #284c77;
+  border-radius: 10px;
+  background: #07172e;
+  color: #b9d4f6;
+  cursor: pointer;
+}
+
+.verification-toolbar select:focus-visible {
+  outline: 2px solid #66d9ff;
+  outline-offset: 3px;
+}
+
+.verification-icon {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 26px;
+  border: 1px solid var(--result-color);
+  border-radius: 28px;
+  background: var(--result-surface);
+  color: var(--result-color);
+}
+
+.verification-icon svg {
+  width: 50px;
+  height: 50px;
+}
+
+.verification-card--success .verification-icon {
+  box-shadow:
+    0 0 30px rgb(0 157 255 / 18%),
+    inset 0 0 22px rgb(0 157 255 / 8%);
+}
+
+.verification-eyebrow {
+  margin: 0 0 14px;
+  color: #8eaed5;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+
+.verification-title {
+  margin: 0 0 18px;
+  color: #f7f9ff;
+  font-size: clamp(26px, 5vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+  overflow-wrap: break-word;
+}
+
+.verification-description {
+  margin: 0 auto 32px;
+  max-width: 370px;
+  color: #abc5e8;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.verification-action {
+  text-decoration: none;
+}
+
+.verification-note {
+  margin: 24px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid #203c60;
+  color: #89a5ca;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 540px) {
+  .verification-icon {
+    width: 82px;
+    height: 82px;
+    border-radius: 24px;
+  }
+
+  .verification-description {
+    font-size: 15px;
+  }
+}
+
+.verification-card--success .verification-icon,
+.verification-card--already_verified .verification-icon {
+  box-shadow:
+    0 0 30px rgb(0 157 255 / 18%),
+    inset 0 0 22px rgb(0 157 255 / 8%);
+}

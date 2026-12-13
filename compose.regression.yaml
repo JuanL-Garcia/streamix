@@ -1,0 +1,83 @@
+# Proyecto aislado: usar SIEMPRE -p streamapp-regression -f compose.regression.yaml.
+# No publica puertos ni monta los videos de D: o los volúmenes de desarrollo.
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: regression-local-only
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: streaming_test
+    volumes:
+      - regression_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -pregression-local-only --silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  redis:
+    image: redis:alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mercure:
+    build: ./docker/mercure
+    environment:
+      SERVER_NAME: ":80"
+      MERCURE_PUBLISHER_JWT_KEY: regression-only-mercure-key-at-least-32-characters
+      MERCURE_SUBSCRIBER_JWT_KEY: regression-only-mercure-key-at-least-32-characters
+
+  php:
+    build: ./docker/php
+    user: "0:0"
+    working_dir: /var/www/html
+    environment:
+      APP_ENV: test
+      APP_DEBUG: "1"
+      APP_SECRET: regression-only-app-secret
+      DATABASE_URL: "mysql://root:regression-local-only@mysql:3306/streaming?serverVersion=8.0.0&charset=utf8mb4"
+      TEST_TOKEN: ""
+      JWT_SECRET_KEY: /var/www/html/var/regression-jwt/private.pem
+      JWT_PUBLIC_KEY: /var/www/html/var/regression-jwt/public.pem
+      JWT_PASSPHRASE: regression-only-passphrase
+      MEDIA_ORIGINALS_DIR: /tmp/regression-media/originals
+      MEDIA_WORK_DIR: /tmp/regression-media/work
+      MEDIA_PLAYBACK_DIR: /tmp/regression-media/playback
+      MEDIA_UPLOADS_DIR: /tmp/regression-media/uploads
+      FFMPEG_BINARY: /usr/bin/ffmpeg
+      FFPROBE_BINARY: /usr/bin/ffprobe
+      MEDIA_PROBE_DSN: redis://redis:6379/regression_probe
+      MEDIA_PROCESS_DSN: redis://redis:6379/regression_process
+      MESSENGER_TRANSPORT_DSN: in-memory://
+      MESSENGER_CONSUMER_NAME: regression
+      MERCURE_URL: http://mercure/.well-known/mercure
+      MERCURE_PUBLIC_URL: http://mercure/.well-known/mercure
+      MERCURE_JWT_SECRET: regression-only-mercure-key-at-least-32-characters
+      MERCURE_SUBSCRIBER_JWT_SECRET: regression-only-mercure-key-at-least-32-characters
+      REGRESSION_INFRASTRUCTURE: "1"
+    volumes:
+      - ./symfony:/var/www/html:ro
+      - regression_var:/var/www/html/var
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mercure:
+        condition: service_started
+
+  javascript:
+    image: node:22-alpine
+    profiles: [javascript]
+    working_dir: /app
+    volumes:
+      - ./symfony:/app:ro
+    command: ["node", "--test", "tests/JavaScript/playback-sync.test.mjs"]
+
+volumes:
+  regression_mysql:
+  regression_var:

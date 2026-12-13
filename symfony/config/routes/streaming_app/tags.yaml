@@ -1,0 +1,24 @@
+tags_list:
+  path: /tags
+  controller: App\Controller\Tags\TagsController::list
+  methods: GET
+
+tags_create:
+  path: /tags
+  controller: App\Controller\Tags\TagsController::create
+  methods: POST
+
+tags_show:
+  path: /tags/{id}
+  controller: App\Controller\Tags\TagsController::show
+  methods: GET
+
+tags_update:
+  path: /tags/{id}
+  controller: App\Controller\Tags\TagsController::update
+  methods: PATCH
+
+tags_delete:
+  path: /tags/{id}
+  controller: App\Controller\Tags\TagsController::delete
+  methods: DELETE

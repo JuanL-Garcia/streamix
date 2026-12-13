@@ -1,0 +1,268 @@
+API smoke test results
+Run: 20260528_001437
+Date/time: 2026-05-28 00:14:37 America/Mexico_City
+Base URL: http://localhost/api
+Stack: Docker Compose root stack
+Database: MySQL database "streaming"
+
+Summary
+- Docker stack was running.
+- Doctrine migrations were at latest version: DoctrineMigrations\Version20260522000000.
+- All tested APIs returned successful responses.
+- New data was persisted and verified directly in MySQL.
+- JWT and password values are redacted in this report.
+
+Authenticated test user
+- id: 16
+- email: codex_api_20260522_111500@example.test
+- roles: ROLE_ADMIN, ROLE_USER
+- is_verified: 1
+
+Created test data
+- tag id: 24
+- tag code: codex_tag_20260528_001437
+- series id: 15
+- series title: Serie Codex 20260528_001437
+- login session id: 41
+
+API calls
+
+1. Login
+Method: POST
+URL: /api/login
+Headers:
+- Content-Type: application/json
+- X-Device-Name: Codex API Test
+- X-Device-Type: desktop
+- X-Device-Id: codex-20260528_001437
+- X-Platform: codex
+- X-App-Version: test-report
+Body:
+{
+  "email": "codex_api_20260522_111500@example.test",
+  "password": "***REDACTED***"
+}
+Result:
+- OK
+- token received: true
+- session id: 41
+- expiresAt: 2026-05-28T01:14:38-06:00
+
+2. Current user
+Method: GET
+URL: /api/me
+Headers:
+- Authorization: Bearer ***REDACTED***
+- Accept: application/json
+Query params: none
+Result:
+- OK
+- user id: 16
+- email: codex_api_20260522_111500@example.test
+- roles: ROLE_ADMIN, ROLE_USER
+- subtitlesEnabled: true
+
+3. List tags before creation
+Method: GET
+URL: /api/tags
+Headers:
+- Authorization: Bearer ***REDACTED***
+Query params:
+{
+  "locale": "es",
+  "limit": 5
+}
+Result:
+- OK
+- returned items: 5
+
+4. Create tag
+Method: POST
+URL: /api/tags?locale=es
+Headers:
+- Authorization: Bearer ***REDACTED***
+- Content-Type: application/json
+Query params:
+{
+  "locale": "es"
+}
+Body:
+{
+  "code": "codex_tag_20260528_001437",
+  "name": "Etiqueta Codex 20260528_001437",
+  "translations": [
+    {
+      "locale": "en",
+      "name": "Codex Tag 20260528_001437",
+      "slug": "codex-tag-20260528_001437"
+    }
+  ]
+}
+Result:
+- OK
+- response code: 200
+- message: Tag creado correctamente.
+- created id: 24
+- response locale: es
+- availableLocales: es, en
+
+5. List tags after creation
+Method: GET
+URL: /api/tags
+Headers:
+- Authorization: Bearer ***REDACTED***
+Query params:
+{
+  "locale": "es",
+  "search": "codex_tag_20260528_001437",
+  "limit": 10
+}
+Result:
+- OK
+- returned items: 1
+- found id: 24
+- found name: Etiqueta Codex 20260528_001437
+- found slug: etiqueta_codex_20260528_001437
+
+6. List series before creation
+Method: GET
+URL: /api/series
+Headers:
+- Authorization: Bearer ***REDACTED***
+Query params:
+{
+  "locale": "es",
+  "limit": 5
+}
+Result:
+- OK
+- returned items: 5
+
+7. Create series
+Method: POST
+URL: /api/series?locale=es
+Headers:
+- Authorization: Bearer ***REDACTED***
+- Content-Type: application/json
+Query params:
+{
+  "locale": "es"
+}
+Body:
+{
+  "title": "Serie Codex 20260528_001437",
+  "description": "Descripcion generada por prueba API 20260528_001437",
+  "ageRating": 13,
+  "poster": "https://example.com/poster-codex.jpg",
+  "isPublished": true,
+  "tags": [
+    "codex_tag_20260528_001437"
+  ],
+  "translations": [
+    {
+      "locale": "en",
+      "title": "Codex Series 20260528_001437",
+      "description": "API generated description 20260528_001437",
+      "slug": "codex-series-20260528_001437"
+    }
+  ]
+}
+Result:
+- OK
+- response code: 200
+- message: Serie creada correctamente.
+- created id: 15
+
+8. List series after creation
+Method: GET
+URL: /api/series
+Headers:
+- Authorization: Bearer ***REDACTED***
+Query params:
+{
+  "locale": "es",
+  "search": "20260528_001437",
+  "limit": 10
+}
+Result:
+- OK
+- returned items: 1
+- found id: 15
+- found title: Serie Codex 20260528_001437
+- found slug: serie_codex_20260528_001437
+- found tag slug: etiqueta_codex_20260528_001437
+
+9. List localized tag in English
+Method: GET
+URL: /api/tags
+Headers:
+- Authorization: Bearer ***REDACTED***
+Query params:
+{
+  "locale": "en",
+  "search": "codex_tag_20260528_001437",
+  "limit": 10
+}
+Result:
+- OK
+- returned items: 1
+- found name: Codex Tag 20260528_001437
+- found slug: codex_tag_20260528_001437
+
+10. List localized series in English
+Method: GET
+URL: /api/series
+Headers:
+- Authorization: Bearer ***REDACTED***
+Query params:
+{
+  "locale": "en",
+  "search": "20260528_001437",
+  "limit": 10
+}
+Result:
+- OK
+- returned items: 1
+- found title: Codex Series 20260528_001437
+- found description: API generated description 20260528_001437
+- found slug: codex_series_20260528_001437
+- found tag slug: codex_tag_20260528_001437
+
+Database verification
+
+1. User and session
+Query:
+SELECT id,email,roles,is_verified FROM user WHERE id=16;
+SELECT id,user_id,is_active,device_name,device_id,expires_at FROM user_session WHERE id=41;
+Result:
+- user id 16 exists with ROLE_ADMIN and is_verified=1.
+- session id 41 exists, is_active=1, device_id=codex-20260528_001437.
+
+2. Tag and translations
+Query:
+SELECT id,code,name,slug,created_at FROM tag WHERE id=24;
+SELECT tag_id,locale,name,slug FROM tag_translation WHERE tag_id=24 ORDER BY locale;
+Result:
+- tag id 24 exists.
+- code: codex_tag_20260528_001437
+- es translation: Etiqueta Codex 20260528_001437 / etiqueta_codex_20260528_001437
+- en translation: Codex Tag 20260528_001437 / codex_tag_20260528_001437
+
+3. Series, translations and tag relations
+Query:
+SELECT id,title,description,age_rating,poster,is_published,created_at FROM series WHERE id=15;
+SELECT series_id,locale,title,description,slug FROM series_translation WHERE series_id=15 ORDER BY locale;
+SELECT series_id,tag_id FROM series_tag WHERE series_id=15;
+SELECT series_id,tag_id FROM series_tag_aggregated WHERE series_id=15;
+Result:
+- series id 15 exists.
+- is_published=1.
+- es translation: Serie Codex 20260528_001437 / serie_codex_20260528_001437
+- en translation: Codex Series 20260528_001437 / codex_series_20260528_001437
+- series_tag relation exists: series_id=15, tag_id=24.
+- series_tag_aggregated relation exists: series_id=15, tag_id=24.
+
+Conclusion
+- Login, /me, tag listing, tag creation, series listing and series creation are working.
+- Localized reads for es and en are working.
+- Created API data is visible in the database.

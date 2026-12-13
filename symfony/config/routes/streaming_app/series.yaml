@@ -1,0 +1,38 @@
+series_list:
+  path: /series
+  controller: App\Controller\Series\SeriesController::list
+  methods: GET
+
+series_create:
+  path: /series
+  controller: App\Controller\Series\SeriesController::create
+  methods: POST
+
+series_show:
+  path: /series/{id}
+  controller: App\Controller\Series\SeriesController::show
+  methods: GET
+
+series_update:
+  path: /series/{id}
+  controller: App\Controller\Series\SeriesController::update
+  methods: PATCH
+
+series_delete:
+  path: /series/{id}
+  controller: App\Controller\Series\SeriesController::delete
+  methods: DELETE
+
+series_deletion_preview:
+  path: /series/{id}/deletion-preview
+  controller: App\Controller\Series\SeriesController::deletionPreview
+  methods: GET
+  requirements:
+    id: '\d+'
+
+series_upload_poster:
+    path: /series/{id}/poster
+    controller: App\Controller\Series\SeriesPosterController::upload
+    methods: [POST]
+    requirements:
+        id: '\d+'

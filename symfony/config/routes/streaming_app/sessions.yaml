@@ -1,0 +1,9 @@
+api_sessions_force_close:
+    path: /sessions/force-close
+    controller: App\Controller\SessionController::forceClose
+    methods: POST
+
+api_logout:
+    path: /logout
+    controller: App\Controller\Auth\LogoutController::__invoke
+    methods: POST

@@ -1,0 +1,2 @@
+untitled: 'Serie sin título'
+confirmation: '¿Estás seguro de que deseas eliminar «{title}»? Se eliminarán {seasonCount, plural, one {# temporada} other {# temporadas}} y {videoCount, plural, one {# video} other {# videos}}, junto con sus traducciones, pistas, progreso de reproducción y preferencias asociadas. Esta acción no se puede deshacer.'

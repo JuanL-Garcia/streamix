@@ -1,0 +1,310 @@
+#version: "3.9"
+
+x-media-storage: &media-storage
+  type: bind
+  source: "${MEDIA_STORAGE_PATH:?Define MEDIA_STORAGE_PATH en .env}"
+  target: /var/media
+  bind:
+    create_host_path: false  # false hace que Docker avise si la carpeta indicada no existe
+
+services:
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    environment:
+      TZ: America/Mexico_City
+    ports:
+      - "80:80"
+    volumes:
+      - ./symfony:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  media-init:
+    build: ./docker/php
+    volumes:
+      - *media-storage
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for dir in uploads originals work playback; do
+          path="/var/media/$$dir"
+          mkdir -p "$$path"
+          if [ ! -w "$$path" ] || [ ! -x "$$path" ]; then
+            echo "El usuario de Streamix no puede escribir en $$path" >&2
+            exit 1
+          fi
+        done
+
+  php:
+    build: ./docker/php
+    container_name: php
+    environment:
+      TZ: America/Mexico_City
+      MEDIA_UPLOADS_DIR: /var/media/uploads
+      MEDIA_ORIGINALS_DIR: /var/media/originals
+      MEDIA_PLAYBACK_DIR: /var/media/playback
+      FFMPEG_BINARY: /usr/bin/ffmpeg
+      MEDIA_WORK_DIR: /var/media/work
+      FFPROBE_BINARY: /usr/bin/ffprobe
+      MEDIA_PROBE_DSN: redis://redis:6379/media_probe
+      MEDIA_PROCESS_DSN: redis://redis:6379/media_process
+      MESSENGER_CONSUMER_NAME: media-producer
+      MERCURE_SUBSCRIBER_JWT_SECRET: ${MERCURE_SUBSCRIBER_JWT_SECRET:?Define MERCURE_SUBSCRIBER_JWT_SECRET}
+    volumes:
+      - ./symfony:/var/www/html:delegated
+      - ./symfony/opcache.ini:/usr/local/etc/php/conf.d/opcache.ini
+#      - ./storage:/var/media
+      - *media-storage
+      - ./docker/php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+    restart: unless-stopped
+    networks:
+      - app-network
+    depends_on:
+      media-init:
+        condition: service_completed_successfully
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      TZ: America/Mexico_City
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: streaming
+    command: --default-time-zone=-06:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      TZ: America/Mexico_City
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root
+      PMA_THEME: boodark
+#    volumes:
+#      - ./docker/phpmyadmin/themes:/var/www/html/themes
+    depends_on:
+      - mysql
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  mercure:
+    build: ./docker/mercure
+    container_name: mercure
+    environment:
+      TZ: America/Mexico_City
+      SERVER_NAME: ":80"
+      MERCURE_PUBLISHER_JWT_KEY: ${MERCURE_PUBLISHER_JWT_KEY:?Define MERCURE_PUBLISHER_JWT_KEY}
+      MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_SUBSCRIBER_JWT_SECRET:?Define MERCURE_SUBSCRIBER_JWT_SECRET}
+      MERCURE_EXTRA_DIRECTIVES: |
+        cors_origins http://localhost
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    environment:
+      TZ: America/Mexico_City
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis_data:/data 
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  media-worker:
+    build: ./docker/php
+    profiles:
+      - media
+    environment:
+      APP_DEBUG: "0"
+      TZ: America/Mexico_City
+      MEDIA_UPLOADS_DIR: /var/media/uploads
+      MEDIA_ORIGINALS_DIR: /var/media/originals
+      MEDIA_PLAYBACK_DIR: /var/media/playback
+      FFMPEG_BINARY: /usr/bin/ffmpeg
+      MEDIA_WORK_DIR: /var/media/work
+      FFPROBE_BINARY: /usr/bin/ffprobe
+      MEDIA_PROBE_DSN: redis://redis:6379/media_probe
+      MEDIA_PROCESS_DSN: redis://redis:6379/media_process
+      MESSENGER_CONSUMER_NAME: media-probe-1
+    command:
+      - php
+      - bin/console
+      - messenger:consume
+      - --no-debug
+      - media_probe
+      - --time-limit=3600
+      - --memory-limit=256M
+    volumes:
+      - ./symfony:/var/www/html
+#      - ./storage:/var/media
+      - *media-storage
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_started
+      media-init:
+        condition: service_completed_successfully
+    stop_grace_period: 180s
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  media-process-worker:
+    build: ./docker/php
+    profiles:
+      - media
+    working_dir: /var/www/html
+    environment:
+      APP_DEBUG: "0"
+      TZ: America/Mexico_City
+      MEDIA_UPLOADS_DIR: /var/media/uploads
+      MEDIA_ORIGINALS_DIR: /var/media/originals
+      MEDIA_PLAYBACK_DIR: /var/media/playback
+      MEDIA_WORK_DIR: /var/media/work
+      FFMPEG_BINARY: /usr/bin/ffmpeg
+      FFPROBE_BINARY: /usr/bin/ffprobe
+      MEDIA_PROBE_DSN: redis://redis:6379/media_probe
+      MEDIA_PROCESS_DSN: redis://redis:6379/media_process
+      MESSENGER_CONSUMER_NAME: media-process-1
+    command:
+      - php
+      - -d
+      - memory_limit=256M
+      - bin/console
+      - messenger:consume
+      - media_process
+      - --no-debug
+      - --time-limit=3600
+      - --memory-limit=192M
+    volumes:
+      - ./symfony:/var/www/html
+      - *media-storage
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_started
+      media-init:
+        condition: service_completed_successfully
+    stop_grace_period: 180s
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # Independent retention sweep; restarting this service does not interrupt conversions.
+  media-maintenance:
+    build: ./docker/php
+    profiles:
+      - media
+    working_dir: /var/www/html
+    environment:
+      APP_DEBUG: "0"
+      # Isolated container cache: do not clear caches used by running workers.
+      APP_CACHE_DIR: /tmp/streamix-maintenance-cache
+      TZ: America/Mexico_City
+      MEDIA_UPLOADS_DIR: /var/media/uploads
+      MEDIA_ORIGINALS_DIR: /var/media/originals
+      MEDIA_PLAYBACK_DIR: /var/media/playback
+      MEDIA_WORK_DIR: /var/media/work
+    command:
+      - php
+      - bin/console
+      - app:media:prune
+      - --watch
+      - --no-debug
+      - --no-interaction
+    volumes:
+      - ./symfony:/var/www/html
+      - *media-storage
+    depends_on:
+      mysql:
+        condition: service_started
+      media-init:
+        condition: service_completed_successfully
+    stop_grace_period: 60s
+    restart: unless-stopped
+    networks:
+      - app-network
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  outbox-worker:
+    build: ./docker/php
+    working_dir: /var/www/html
+    environment:
+      APP_DEBUG: "0"
+      TZ: America/Mexico_City
+      MEDIA_PROBE_DSN: redis://redis:6379/media_probe
+      MEDIA_PROCESS_DSN: redis://redis:6379/media_process
+      MESSENGER_CONSUMER_NAME: outbox-producer
+      MERCURE_URL: http://mercure/.well-known/mercure
+    command:
+      - php
+      - bin/console
+      - app:outbox:dispatch
+      - --no-debug
+      - --watch
+      - --limit=10000
+      - --time-limit=3600
+      - --no-interaction
+    volumes:
+      - ./symfony:/var/www/html
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_started
+      mercure:
+        condition: service_started
+    stop_grace_period: 30s
+    restart: unless-stopped
+    networks:
+      - app-network
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  app-network:

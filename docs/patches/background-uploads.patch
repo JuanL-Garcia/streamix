@@ -1,0 +1,411 @@
+--- a/frontend/src/app/AppRoutes.tsx
++++ b/frontend/src/app/AppRoutes.tsx
+@@ -1,3 +1,4 @@
++import UploadProvider from '../features/uploads/UploadProvider'
+ import SeriesDetailPage from '../features/home/pages/SeriesDetailPage'
+ import AccountPage from '../features/account/AccountPage'
+ import { lazy, Suspense } from 'react'
+@@ -67,6 +68,7 @@
+   const { state } = useAuth()
+   return (
+     <ToastProvider key={state.user?.id ?? 'guest'}>
++    <UploadProvider key={state.user?.id ?? 'guest'}>
+     <Routes>
+       <Route element={<GuestOnly />}>
+         <Route path="/login" element={<LoginPage />} />
+@@ -99,6 +101,8 @@
+ 
+       <Route path="*" element={<NotFoundPage />} />
+     </Routes>
++    </UploadProvider>
+     </ToastProvider>
+   )
+ }
++
+--- a/frontend/src/shared/api/httpClient.ts
++++ b/frontend/src/shared/api/httpClient.ts
+@@ -1,3 +1,4 @@
++import { sendMultipart } from './uploadTransport'
+ import type { InterfaceLocale } from '../../i18n/locales'
+ import { ApiError } from './ApiError'
+ import type { FieldErrors } from './ApiError'
+@@ -7,6 +8,7 @@
+   body?: unknown
+   locale: InterfaceLocale
+   token?: string
++  onUploadProgress?: (loaded: number, total: number | null) => void
+   signal?: AbortSignal
+ }
+ 
+@@ -95,6 +97,7 @@
+     locale,
+     token,
+     signal,
++    onUploadProgress,
+   }: HttpOptions,
+ ): Promise<HttpResult<T>> {
+   // El cliente solamente realiza llamadas a la API del mismo origen.
+@@ -140,7 +143,7 @@
+   let responseText: string
+ 
+   try {
+-    response = await fetch(url.href, {
++    response = body instanceof FormData && onUploadProgress ? await sendMultipart(url, method, headers, body, signal, onUploadProgress) : await fetch(url.href, {
+       method,
+       headers,
+       body: serializedBody,
+@@ -230,3 +233,5 @@
+     retryAfterSeconds,
+   }
+ }
++
++
+--- a/frontend/src/features/admin/components/EpisodeUploadModal.tsx
++++ b/frontend/src/features/admin/components/EpisodeUploadModal.tsx
+@@ -1,3 +1,4 @@
++import { useUploads } from '../../uploads/UploadContext'
+ import { useCallback, useEffect, useId, useRef, useState } from 'react'
+ import type { FormEvent } from 'react'
+ import { useI18n } from '../../../i18n/useI18n'
+@@ -19,7 +20,7 @@
+ import type { MarkerField } from './videoMarkers'
+ import { formatVideoTime, parseVideoTime } from './videoTime'
+ import { markersValid } from './videoMarkers'
+-import { saveEpisode, uploadEpisodeSource, readEpisode } from '../api/seriesWorkspaceApi'
++import { saveEpisode, readEpisode } from '../api/seriesWorkspaceApi'
+ import type { EpisodeItem, EpisodeValues, SeasonItem } from '../api/seriesWorkspaceApi'
+ 
+ type Props = {
+@@ -35,6 +36,7 @@
+ export default function EpisodeUploadModal({ episode, seriesTitle, season, nextNumber, locale, onPersist, onUploaded, onClose }: Props) {
+   const { t } = useI18n()
+   const { privateRequest } = useAuth()
++  const uploads = useUploads()
+   const [contentLocale] = useState(locale)
+   const [values, setValues] = useState<EpisodeValues>({
+     title: episode?.title ?? '', description: episode?.description ?? '',
+@@ -199,11 +201,10 @@
+       if (controller.signal.aborted) return
+       onPersist(saved.current)
+       if (file) {
+-        setPhase('upload')
+-        await uploadEpisodeSource(privateRequest, saved.current.publicId, file, controller.signal)
++        uploads.enqueue({ publicId: saved.current.publicId, title: saved.current.title ?? file.name, file })
+       }
+       if (!controller.signal.aborted) {
+-        onUploaded()
++        if (!file) onUploaded()
+         onClose()
+       }
+     } catch (error) {
+@@ -279,3 +280,5 @@
+     </section>)}
+   </ContentModal>
+ }
++
++
+--- /dev/null
++++ b/frontend/src/shared/api/uploadTransport.ts
+@@ -0,0 +1,35 @@
++export function sendMultipart(url: URL, method: string, headers: Headers, body: FormData, signal: AbortSignal | undefined,
++  onProgress: (loaded: number, total: number | null) => void): Promise<Response> {
++  if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/')) throw new TypeError('Expected a same-origin API URL')
++  return new Promise((resolve, reject) => {
++    const xhr = new XMLHttpRequest()
++    let settled = false
++    const finish = (error?: unknown, response?: Response) => {
++      if (settled) return
++      settled = true; signal?.removeEventListener('abort', abort)
++      xhr.upload.onprogress = null; xhr.onload = null; xhr.onerror = null; xhr.onabort = null
++      if (error) reject(error); else resolve(response!)
++    }
++    const abort = () => { xhr.abort(); finish(signal?.reason ?? new DOMException('Aborted', 'AbortError')) }
++    if (signal?.aborted) { finish(signal.reason ?? new DOMException('Aborted', 'AbortError')); return }
++    xhr.open(method, url.href)
++    headers.forEach((value, name) => xhr.setRequestHeader(name, value))
++    xhr.upload.onprogress = event => onProgress(event.loaded, event.lengthComputable ? event.total : null)
++    xhr.onerror = () => finish(new TypeError('Network request failed'))
++    xhr.onabort = () => finish(signal?.reason ?? new DOMException('Aborted', 'AbortError'))
++    xhr.onload = () => {
++      try {
++        const destination = new URL(xhr.responseURL || url.href)
++        if (destination.origin !== url.origin || destination.pathname !== url.pathname) throw new TypeError('Unexpected upload redirect')
++        const responseHeaders = new Headers()
++        for (const line of xhr.getAllResponseHeaders().trim().split(/[\r\n]+/)) {
++          const colon = line.indexOf(':')
++          if (colon > 0) responseHeaders.append(line.slice(0, colon), line.slice(colon + 1).trim())
++        }
++        finish(undefined, new Response(xhr.status === 204 ? null : xhr.responseText, { status: xhr.status, headers: responseHeaders }))
++      } catch (error) { finish(error) }
++    }
++    signal?.addEventListener('abort', abort, { once: true })
++    try { xhr.send(body) } catch (error) { finish(error) }
++  })
++}
+--- /dev/null
++++ b/frontend/src/shared/api/uploadTransport.test.ts
+@@ -0,0 +1,33 @@
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import { sendMultipart } from './uploadTransport'
++afterEach(() => vi.unstubAllGlobals())
++function xhrFixture() {
++  const xhr = { upload: { onprogress: null as null | ((event: unknown) => void) }, open: vi.fn(), setRequestHeader: vi.fn(), send: vi.fn(), abort: vi.fn(),
++    onload: null as null | (() => void), onerror: null as null | (() => void), onabort: null as null | (() => void),
++    status: 201, responseText: '{"data":{"publicId":"source"}}', responseURL: window.location.origin + '/api/upload',
++    getAllResponseHeaders: () => 'Content-Type: application/json\r\nRetry-After: 30' }
++  vi.stubGlobal('XMLHttpRequest', class { constructor() { return xhr } })
++  return xhr
++}
++describe('Multipart upload transport', () => {
++  it('sends the original FormData, forwards progress and keeps the server response', async () => {
++    const xhr = xhrFixture(); const body = new FormData(); body.append('file', new File(['data'], 'video.mp4'))
++    const progress = vi.fn(); const promise = sendMultipart(new URL('/api/upload', window.location.origin), 'POST', new Headers({ Authorization: 'Bearer test' }), body, undefined, progress)
++    expect(xhr.send).toHaveBeenCalledWith(body)
++    expect(xhr.setRequestHeader).toHaveBeenCalledWith('authorization', 'Bearer test')
++    xhr.upload.onprogress?.({ loaded: 5, total: 10, lengthComputable: true }); expect(progress).toHaveBeenCalledWith(5, 10)
++    xhr.onload?.(); const response = await promise
++    expect(response.status).toBe(201); expect(response.headers.get('Retry-After')).toBe('30')
++    expect(await response.json()).toEqual({ data: { publicId: 'source' } })
++  })
++  it('aborts a live transfer when its authenticated request is cancelled', async () => {
++    const xhr = xhrFixture(); const controller = new AbortController()
++    const promise = sendMultipart(new URL('/api/upload', window.location.origin), 'POST', new Headers(), new FormData(), controller.signal, vi.fn())
++    controller.abort(); await expect(promise).rejects.toMatchObject({ name: 'AbortError' })
++    expect(xhr.abort).toHaveBeenCalledOnce(); expect(xhr.upload.onprogress).toBeNull()
++  })
++  it('refuses sending credentials to an external initial URL', () => {
++    xhrFixture()
++    expect(() => sendMultipart(new URL('https://external.example/api/upload'), 'POST', new Headers(), new FormData(), undefined, vi.fn())).toThrow('same-origin')
++  })
++})
+--- /dev/null
++++ b/frontend/src/features/uploads/UploadQueue.ts
+@@ -0,0 +1,68 @@
++import type { PrivateRequest } from '../auth/types/privateRequest.types'
++export type UploadState = 'queued' | 'uploading' | 'confirming' | 'done' | 'failed' | 'cancelled'
++export type UploadTask = { id: string; publicId: string; title: string; fileName: string; state: UploadState; progress: number | null }
++type Input = { publicId: string; title: string; file: File }
++/** File references stay browser-owned. A route/modal never owns the transfer. */
++export class UploadQueue {
++  private tasks: UploadTask[] = []
++  private files = new Map<string, File>()
++  private listeners = new Set<() => void>()
++  private active: { id: string; controller: AbortController } | null = null
++  private request: () => PrivateRequest
++  constructor(request: () => PrivateRequest) { this.request = request }
++  setRequest(request: () => PrivateRequest) { this.request = request }
++  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
++  getSnapshot = () => this.tasks
++  private update(id: string, change: Partial<UploadTask>) {
++    this.tasks = this.tasks.map(task => task.id === id ? { ...task, ...change } : task)
++    this.listeners.forEach(listener => listener())
++  }
++  enqueue(input: Input) {
++    if (this.tasks.some(task => task.publicId === input.publicId && ['queued', 'uploading', 'confirming'].includes(task.state))) throw new Error('Upload already queued')
++    const id = crypto.randomUUID()
++    this.files.set(id, input.file)
++    this.tasks = [...this.tasks, { id, publicId: input.publicId, title: input.title, fileName: input.file.name, state: 'queued', progress: 0 }]
++    this.listeners.forEach(listener => listener()); void this.pump()
++    return id
++  }
++  cancel(id: string) {
++    if (!this.tasks.some(task => task.id === id && ['queued', 'uploading', 'confirming'].includes(task.state))) return
++    if (this.active?.id === id) this.active.controller.abort()
++    this.files.delete(id); this.update(id, { state: 'cancelled' })
++  }
++  dismiss(id: string) {
++    if (this.tasks.some(task => task.id === id && ['queued', 'uploading', 'confirming'].includes(task.state))) return
++    this.files.delete(id); this.tasks = this.tasks.filter(task => task.id !== id); this.listeners.forEach(listener => listener())
++  }
++  retry(id: string) {
++    if (!this.files.has(id) || !this.tasks.some(task => task.id === id && task.state === 'failed')) return
++    this.update(id, { state: 'queued', progress: 0 }); void this.pump()
++  }
++  reset() { this.active?.controller.abort(); this.files.clear(); this.tasks = []; this.listeners.forEach(listener => listener()) }
++  private async pump() {
++    if (this.active) return
++    const task = this.tasks.find(task => task.state === 'queued')
++    if (!task) return
++    const file = this.files.get(task.id)
++    if (!file) return
++    const controller = new AbortController()
++    this.active = { id: task.id, controller }; this.update(task.id, { state: 'uploading' })
++    try {
++      const body = new FormData(); body.append('file', file)
++      const result = await this.request()<{ data: { publicId: string; videoPublicId: string } }>('/api/videos/public/' + task.publicId + '/sources', {
++        method: 'POST', body, signal: controller.signal,
++        onUploadProgress: (loaded, total) => {
++          if (controller.signal.aborted) return
++          const ratio = total !== null && total > 0 ? loaded / total : null
++          this.update(task.id, { state: ratio !== null && ratio >= 1 ? 'confirming' : 'uploading', progress: ratio === null ? null : Math.min(99, Math.floor(ratio * 100)) })
++        },
++      })
++      if (controller.signal.aborted) return
++      if (result.status !== 201 || result.data?.data.videoPublicId !== task.publicId || typeof result.data.data.publicId !== 'string') throw new Error('Invalid upload response')
++      this.files.delete(task.id); this.update(task.id, { state: 'done', progress: 100 })
++    } catch { if (!controller.signal.aborted) this.update(task.id, { state: 'failed' }) }
++    finally { if (this.active?.id === task.id) this.active = null; void this.pump() }
++  }
++}
++
++
+--- /dev/null
++++ b/frontend/src/features/uploads/UploadQueue.test.ts
+@@ -0,0 +1,43 @@
++import { describe, expect, it, vi } from 'vitest'
++import { UploadQueue } from './UploadQueue'
++import type { PrivateRequestOptions } from '../auth/types/privateRequest.types'
++function deferred() { let resolve!: (value: unknown) => void; let reject!: (error: unknown) => void; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { resolve, reject, promise } }
++const file = () => new File(['video'], 'movie.mp4', { type: 'video/mp4' })
++const success = (id: string) => ({ status: 201, data: { data: { publicId: 'source', videoPublicId: id } } })
++const flush = () => new Promise(resolve => setTimeout(resolve, 0))
++describe('Global upload queue', () => {
++  it('sends one file at a time and starts queued jobs with the latest authenticated request', async () => {
++    const first = deferred(); const request = vi.fn().mockReturnValueOnce(first.promise)
++    const next = vi.fn().mockResolvedValue(success('second'))
++    let current = request
++    const queue = new UploadQueue(() => current)
++    queue.enqueue({ publicId: 'first', title: 'First', file: file() }); queue.enqueue({ publicId: 'second', title: 'Second', file: file() })
++    expect(request).toHaveBeenCalledTimes(1)
++    expect(queue.getSnapshot().map(item => item.state)).toEqual(['uploading', 'queued'])
++    const options = request.mock.calls[0][1] as PrivateRequestOptions
++    options.onUploadProgress!(10, 10)
++    expect(queue.getSnapshot()[0]).toMatchObject({ state: 'confirming', progress: 99 })
++    current = next; first.resolve(success('first')); await flush()
++    expect(next).toHaveBeenCalledOnce()
++    expect(queue.getSnapshot().map(item => item.state)).toEqual(['done', 'done'])
++  })
++  it('does not replay mutations automatically and keeps failure available for a manual retry', async () => {
++    const request = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(success('video'))
++    const queue = new UploadQueue(() => request); const id = queue.enqueue({ publicId: 'video', title: 'Video', file: file() })
++    await flush(); expect(queue.getSnapshot()[0].state).toBe('failed'); expect(request).toHaveBeenCalledTimes(1)
++    queue.retry(id); await flush(); expect(queue.getSnapshot()[0].state).toBe('done')
++  })
++  it('cancels queued jobs and discards a late success after cancellation', async () => {
++    const pending = deferred(); const request = vi.fn().mockReturnValue(pending.promise); const queue = new UploadQueue(() => request)
++    const first = queue.enqueue({ publicId: 'one', title: 'One', file: file() }); const second = queue.enqueue({ publicId: 'two', title: 'Two', file: file() })
++    queue.cancel(second); queue.cancel(first)
++    expect((request.mock.calls[0][1] as PrivateRequestOptions).signal?.aborted).toBe(true)
++    pending.resolve(success('one')); await flush()
++    expect(queue.getSnapshot().map(item => item.state)).toEqual(['cancelled', 'cancelled']); expect(request).toHaveBeenCalledTimes(1)
++  })
++  it('clears file references and tasks on session disposal', async () => {
++    const pending = deferred(); const request = vi.fn().mockReturnValue(pending.promise); const queue = new UploadQueue(() => request)
++    queue.enqueue({ publicId: 'one', title: 'One', file: file() }); queue.reset()
++    pending.resolve(success('one')); await flush(); expect(queue.getSnapshot()).toEqual([])
++  })
++})
+--- /dev/null
++++ b/frontend/src/features/uploads/UploadContext.ts
+@@ -0,0 +1,4 @@
++import { createContext, useContext } from 'react'
++import type { UploadQueue } from './UploadQueue'
++export const UploadContext = createContext<UploadQueue | null>(null)
++export function useUploads() { const queue = useContext(UploadContext); if (!queue) throw new Error('Missing upload queue'); return queue }
+--- /dev/null
++++ b/frontend/src/features/uploads/UploadProvider.tsx
+@@ -0,0 +1,37 @@
++import { useEffect, useState, useSyncExternalStore } from 'react'
++import type { ReactNode } from 'react'
++import { useAuth } from '../auth/hooks/useAuth'
++import { useI18n } from '../../i18n/useI18n'
++import { UploadQueue } from './UploadQueue'
++import { UploadContext } from './UploadContext'
++const messages = {
++  es: { title: 'Subidas de video', queued: 'En cola', uploading: 'Subiendo', confirming: 'Transferido; esperando confirmación del servidor', done: 'Subida confirmada. El procesamiento continúa en el servidor.', failed: 'No se confirmó la subida. Comprueba el video antes de reintentar.', cancelled: 'Transferencia detenida en esta pestaña. Comprueba el video si ya se estaba confirmando.', cancel: 'Cancelar subida', retry: 'Reintentar subida', dismiss: 'Quitar aviso', warning: 'Puedes navegar por Streamix. Mantén esta pestaña abierta; recargarla o cerrar sesión interrumpe las subidas.' },
++  en: { title: 'Video uploads', queued: 'Queued', uploading: 'Uploading', confirming: 'Transferred; waiting for server confirmation', done: 'Upload confirmed. Processing continues on the server.', failed: 'Upload was not confirmed. Check the video before retrying.', cancelled: 'Transfer stopped in this tab. Check the video if confirmation was pending.', cancel: 'Cancel upload', retry: 'Retry upload', dismiss: 'Dismiss notice', warning: 'You can browse Streamix. Keep this tab open; reloading or signing out interrupts uploads.' },
++}
++export default function UploadProvider({ children }: { children: ReactNode }) {
++  const { privateRequest } = useAuth(); const { locale } = useI18n()
++  const [queue] = useState(() => new UploadQueue(() => privateRequest))
++  useEffect(() => queue.setRequest(() => privateRequest), [queue, privateRequest])
++  const tasks = useSyncExternalStore(queue.subscribe, queue.getSnapshot)
++  const pending = tasks.some(task => ['queued', 'uploading', 'confirming'].includes(task.state))
++  useEffect(() => () => queue.reset(), [queue])
++  useEffect(() => {
++    if (!pending) return
++    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }
++    window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn)
++  }, [pending])
++  const m = messages[locale]
++  return <UploadContext.Provider value={queue}>{children}{tasks.length > 0 && <details open className="fixed bottom-4 right-4 z-50 w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-streamix-accent bg-streamix-panel p-4 text-streamix-text shadow-2xl">
++    <summary className="cursor-pointer text-sm font-semibold">{m.title} · {tasks.length}</summary>
++    {pending && <p className="mt-3 text-xs text-streamix-muted">{m.warning}</p>}
++    <ul className="mt-3 max-h-72 space-y-4 overflow-y-auto">{tasks.map(task => <li key={task.id} className="space-y-2 border-t border-streamix-border pt-3">
++      <p className="break-words text-sm font-medium">{task.title}</p><p className="break-all text-xs text-streamix-muted">{task.fileName}</p>
++      <p role="status" className="text-xs">{m[task.state]}{task.state === 'uploading' && task.progress !== null ? ' · ' + task.progress + '%' : ''}</p>
++      {['uploading', 'confirming'].includes(task.state) && <progress aria-label={task.title} max={100} value={task.progress ?? undefined} className="w-full accent-streamix-accent"/>}
++      <div className="flex gap-4 text-xs text-streamix-accent">{['queued', 'uploading', 'confirming'].includes(task.state) ? <button onClick={() => queue.cancel(task.id)}>{m.cancel}</button> : <>{task.state === 'failed' && <button onClick={() => queue.retry(task.id)}>{m.retry}</button>}<button onClick={() => queue.dismiss(task.id)}>{m.dismiss}</button></>}</div>
++    </li>)}</ul>
++  </details>}</UploadContext.Provider>
++}
++
++
++
+--- /dev/null
++++ b/frontend/src/features/uploads/UploadProvider.test.tsx
+@@ -0,0 +1,25 @@
++import { cleanup, render, screen, waitFor } from '@testing-library/react'
++import { afterEach, expect, it, vi } from 'vitest'
++import userEvent from '@testing-library/user-event'
++import { Link, MemoryRouter, Route, Routes } from 'react-router'
++import I18nProvider from '../../i18n/I18nProvider'
++import UploadProvider from './UploadProvider'
++import { useUploads } from './UploadContext'
++const mock = vi.hoisted(() => ({ request: vi.fn() }))
++vi.mock('../auth/hooks/useAuth', () => ({ useAuth: () => ({ privateRequest: mock.request }) }))
++afterEach(cleanup)
++function Uploader() { const queue = useUploads(); return <><button onClick={() => queue.enqueue({ publicId: 'movie', title: 'Movie', file: new File(['data'], 'movie.mp4') })}>Upload</button><Link to="/dashboard">Dashboard</Link></> }
++it('continues uploading after navigating away and only confirms success on the server response', async () => {
++  let resolve!: (value: unknown) => void
++  mock.request.mockReturnValue(new Promise(done => { resolve = done }))
++  const user = userEvent.setup()
++  render(<I18nProvider initialLocale="es"><MemoryRouter><UploadProvider><Routes><Route path="/" element={<Uploader/>}/><Route path="/dashboard" element={<h1>Dashboard ready</h1>}/></Routes></UploadProvider></MemoryRouter></I18nProvider>)
++  await user.click(screen.getByRole('button', { name: 'Upload' }))
++  await user.click(screen.getByRole('link', { name: 'Dashboard' }))
++  expect(screen.getByRole('heading')).toHaveTextContent('Dashboard ready')
++  expect(mock.request.mock.calls[0][1].signal.aborted).toBe(false)
++  expect(screen.getByText(/^Subiendo/)).toBeInTheDocument()
++  resolve({ status: 201, data: { data: { videoPublicId: 'movie', publicId: 'source' } } })
++  await waitFor(() => expect(screen.getByText('Subida confirmada. El procesamiento continúa en el servidor.')).toBeInTheDocument())
++})
++
+--- /dev/null
++++ b/frontend/e2e/background-upload.spec.ts
+@@ -0,0 +1,36 @@
++import { test, expect } from '@playwright/test'
++import { videoEditorFixture } from './video-editor-fixture'
++test('upload survives closing its modal and navigating to the dashboard', async ({ page }) => {
++  const { a, video, errors } = await videoEditorFixture(page)
++  let finish!: () => void
++  const pending = new Promise<void>(resolve => { finish = resolve })
++  let posted = false
++  await page.route('**/api/videos?*', async route => {
++    if (route.request().method() !== 'POST') return route.fallback()
++    await route.fulfill({ json: { data: { ...video, id: 82, title: 'Background movie', episodeNumber: 2, duration: 0, resolvedLocale: 'es', playbackReady: false } } })
++  })
++  await page.route('**/api/videos/public/*/sources', async route => {
++    posted = true
++    await pending
++    await route.fulfill({ status: 201, json: { data: { publicId: '22222222-2222-4222-8222-222222222222', videoPublicId: video.publicId } } })
++  })
++  await page.route('**/api/admin/dashboard', route => route.fulfill({ json: { data: { totals: { users: 1, titles: 1, seasons: 1, videos: 1 }, distribution: [] } } }))
++  await page.route(url => url.pathname === '/api/admin/processing', route => route.fulfill({ json: { data: [], pagination: { page: 1, pages: 0, total: 0, limit: 20 } } }))
++  await page.goto('/admin/series/73/edit')
++  await page.getByRole('button', { name: a.viewSeason + ': Season' }).click()
++  await page.getByRole('button', { name: '+ ' + a.uploadVideo, exact: true }).click()
++  const modal = page.getByRole('dialog', { name: a.uploadVideo })
++  await modal.getByRole('textbox', { name: a.videoTitle }).fill('Background movie')
++  await modal.getByLabel(a.videoFile, { exact: true }).setInputFiles({ name: 'movie.mp4', mimeType: 'video/mp4', buffer: Buffer.from('synthetic video upload') })
++  await modal.getByRole('button', { name: a.uploadVideo, exact: true }).click()
++  await expect(modal).not.toBeVisible()
++  await expect.poll(() => posted).toBe(true)
++  await page.getByRole('link', { name: a.dashboard, exact: true }).click()
++  await expect(page).toHaveURL(/\/admin$/)
++  await expect(page.getByText('Subidas de video', { exact: false })).toBeVisible()
++  await expect(page.getByText('Subida confirmada. El procesamiento continúa en el servidor.')).toHaveCount(0)
++  finish()
++  await expect(page.getByText('Subida confirmada. El procesamiento continúa en el servidor.')).toBeVisible()
++  expect(errors).toEqual([])
++})
++

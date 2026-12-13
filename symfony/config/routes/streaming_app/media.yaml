@@ -1,0 +1,44 @@
+media_delivery_describe:
+    path: /media/videos/{videoPublicId}
+    controller: App\Controller\Playback\MediaDeliveryController::describe
+    methods: [GET]
+    requirements:
+        videoPublicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+
+media_delivery_video:
+    path: /media/sources/{sourcePublicId}/video/{outputId}/{filename}
+    controller: App\Controller\Playback\MediaDeliveryController::video
+    methods: [GET, HEAD]
+    requirements:
+        sourcePublicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+        outputId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+        filename: 'index\.m3u8|segment_[0-9]{6,}\.ts'
+
+media_delivery_track:
+    path: /media/sources/{sourcePublicId}/tracks/{trackId}/{outputId}/{filename}
+    controller: App\Controller\Playback\MediaDeliveryController::track
+    methods: [GET, HEAD]
+    requirements:
+        sourcePublicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+        trackId: '[1-9][0-9]{0,9}'
+        outputId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+        filename: 'index\.m3u8|segment_[0-9]{6,}\.ts|track\.vtt'
+
+media_hls_master:
+    path: /media/hls/{sourcePublicId}/{videoOutputId}/master.m3u8
+    controller: App\Controller\Playback\HlsController::master
+    methods: [GET, HEAD]
+    requirements:
+        sourcePublicId: &hls_uuid '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+        videoOutputId: *hls_uuid
+
+media_hls_subtitle:
+    path: /media/hls/{sourcePublicId}/{videoOutputId}/subtitles/{trackId}/{outputId}/{filename}
+    controller: App\Controller\Playback\HlsController::subtitle
+    methods: [GET, HEAD]
+    requirements:
+        sourcePublicId: *hls_uuid
+        videoOutputId: *hls_uuid
+        trackId: '[1-9][0-9]{0,9}'
+        outputId: *hls_uuid
+        filename: 'index\.m3u8|track\.vtt'

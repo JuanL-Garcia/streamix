@@ -1,0 +1,3 @@
+untitled_season: 'Temporada sin nombre'
+untitled_series: 'Serie sin título'
+confirmation: '¿Estás seguro de que deseas eliminar la temporada «{name}» de la serie «{seriesTitle}»? Se eliminarán {videoCount, plural, one {# video} other {# videos}}, junto con sus traducciones, pistas, progreso de reproducción y preferencias asociadas. Esta acción no se puede deshacer.'

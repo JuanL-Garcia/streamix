@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
+
+# This file is the entry point to configure the routes of your app.
+# Methods with the #[Route] attribute are automatically imported.
+# See also https://symfony.com/doc/current/routing.html
+
+# To list all registered routes, run the following command:
+#   bin/console debug:router
+
+#controllers:
+#    resource: routing.controllers
+
+auth:
+    resource: routes/streaming_app/auth.yaml
+    prefix: /api
+
+sessions:
+    resource: routes/streaming_app/sessions.yaml
+    prefix: /api
+
+series:
+    resource: routes/streaming_app/series.yaml
+    prefix: /api
+
+tags:
+    resource: routes/streaming_app/tags.yaml
+    prefix: /api
+
+videos:
+    resource: routes/streaming_app/videos.yaml
+    prefix: /api
+
+#users:
+#    resource: routes/users.yaml
+#    prefix: /api
+
+#streaming:
+#    resource: routes/streaming.yaml
+#    prefix: /api
+
+seasons:
+    resource: routes/streaming_app/seasons.yaml
+    prefix: /api
+
+playback:
+    resource: routes/streaming_app/playback.yaml
+    prefix: /api
+
+media:
+    resource: routes/streaming_app/media.yaml
+    prefix: /api
+
+when@dev:
+    media_player_demo:
+        path: /_dev/player
+        controller: App\Controller\Playback\PlayerDemoController::index
+        methods: [GET]
+
+admin_processing:
+    path: /api/admin/processing
+    controller: App\Controller\Admin\ProcessingQueueController::list
+    methods: [GET]
+
+admin_dashboard:
+    path: /api/admin/dashboard
+    controller: App\Controller\Admin\DashboardController::show
+    methods: [GET]
+
+admin_processing_retry:
+    path: /api/admin/processing/{id}/retry
+    controller: App\Controller\Admin\RetryProcessingController::retry
+    methods: [POST]
+    requirements:
+        id: "[0-9a-fA-F-]{36}"
+
+admin_processing_recover:
+    path: /api/admin/processing/{id}/recover
+    controller: App\Controller\Admin\RecoverProcessingController::recover
+    methods: [POST]
+    requirements:
+        id: "[0-9a-fA-F-]{36}"
+
+user_catalog:
+    path: /api/me/catalog
+    controller: App\Controller\Catalog\CatalogController::home
+    methods: [GET]
+
+user_catalog_series_detail:
+    path: /api/me/catalog/series/{id}
+    controller: App\Controller\Catalog\SeriesDetailController::detail
+    methods: [GET]
+    requirements:
+        id: '[1-9][0-9]*'
+
+user_catalog_season_episodes:
+    path: /api/me/catalog/series/{id}/seasons/{seasonId}/episodes
+    controller: App\Controller\Catalog\SeriesDetailController::episodes
+    methods: [GET]
+    requirements:
+        id: '[1-9][0-9]*'
+        seasonId: '[1-9][0-9]*'
+
+user_catalog_video_navigation:
+    path: /api/me/catalog/videos/{videoPublicId}/navigation
+    controller: App\Controller\Catalog\SeriesDetailController::navigation
+    methods: [GET]
+    requirements:
+        videoPublicId: '[0-9a-fA-F-]{36}'

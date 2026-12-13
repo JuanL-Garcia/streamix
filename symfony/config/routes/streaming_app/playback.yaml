@@ -1,0 +1,23 @@
+playback_sessions_create:
+  path: /me/playback-sessions
+  controller: App\Controller\Playback\PlaybackSessionController::create
+  methods: POST
+
+playback_progress_show:
+  path: /me/videos/{videoPublicId}/progress
+  controller: App\Controller\Playback\PlaybackSessionController::showProgress
+  methods: GET
+  requirements:
+    videoPublicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+
+playback_progress_save:
+  path: /me/playback-sessions/{sessionPublicId}/progress
+  controller: App\Controller\Playback\PlaybackSessionController::saveProgress
+  methods: PUT
+  requirements:
+    sessionPublicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+
+playback_subscription_create:
+    path: /me/playback-subscription
+    controller: App\Controller\Playback\PlaybackSubscriptionController::create
+    methods: POST

@@ -1,0 +1,3 @@
+untitled_season: 'Untitled season'
+untitled_series: 'Untitled series'
+confirmation: 'Are you sure you want to delete the season “{name}” from the series “{seriesTitle}”? This will delete {videoCount, plural, one {# video} other {# videos}}, along with their translations, tracks, playback progress and associated preferences. This action cannot be undone.'

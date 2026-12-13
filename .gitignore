@@ -1,0 +1,29 @@
+#Symfony
+symfony/vendor
+symfony/var
+symfony/.env.local
+symfony/.env.*.local
+/symfony/public/uploads/posters/
+/symfony/public/uploads/thumbnails/
+
+#node
+symfony/node_modules/
+
+#docker data
+docker/mysql/data/
+docker/phpmyadmin/sessions/
+
+#Archivos multimedia locales: cargas, originales y salidas procesadas.
+/storage/
+
+#otros
+*.log
+.DS_Store
+/.env
+
+# Respaldos y herramientas locales de la limpieza de seguridad; nunca publicar.
+/.streamix-private/
+
+# Configuración local adicional de la raíz; conservar únicamente la plantilla.
+/.env.*
+!/.env.example

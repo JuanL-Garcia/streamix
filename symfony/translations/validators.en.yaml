@@ -1,0 +1,18 @@
+"Title is required": "Title is required."
+"Age rating must be one of the following values: G, PG, PG-13, R, NC-17": "Age rating must be one of the following values: G, PG, PG-13, R, NC-17."
+"Poster must be a valid URL": "Poster must be a valid URL."
+
+series:
+  tags:
+    invalid: "Each tag must be a valid string."
+
+tag:
+  name:
+    required: "Tag name is required."
+    min_length: "Tag name must be at least {{ limit }} characters long."
+    max_length: "Tag name cannot be longer than {{ limit }} characters."
+  slug:
+    not_blank: "Tag slug is required."
+    min_length: "Tag slug must be at least {{ limit }} characters long."
+    max_length: "Tag slug cannot be longer than {{ limit }} characters."
+    unique: "Tag slug is already in use."

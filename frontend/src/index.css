@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "./styles/motion.css";
+
+@theme {
+  --color-streamix-background: #020817;
+  --color-streamix-panel: #07162e;
+  --color-streamix-panel-soft: #0b2342;
+  --color-streamix-border: #234775;
+  --color-streamix-primary: #006bff;
+  --color-streamix-accent: #00b8ff;
+  --color-streamix-text: #f4f8ff;
+  --color-streamix-muted: #abc5e8;
+}
+
+
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #f4f8ff;
+  background: #020817;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100svh;
+  min-width: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+/* Contenedor de segmentos */
+.episode-segments {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+/* Badge base */
+.segment-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 6px 6px;
+
+  border: 1px solid;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+
+  white-space: nowrap;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Icono SVG */
+.segment-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* Etiqueta OP / ED */
+.segment-label {
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+/* Duración */
+.segment-duration {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================= */
+/* OPENING - VIOLETA NEÓN    */
+/* ========================= */
+
+.segment-opening {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.10);
+  border-color: rgba(167, 139, 250, 0.65);
+}
+
+.segment-opening:hover {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: #a78bfa;
+}
+
+/* ========================= */
+/* ENDING - ROSA NEÓN        */
+/* ========================= */
+
+.segment-ending {
+  color: #f9a8d4;
+  background: rgba(236, 72, 153, 0.10);
+  border-color: rgba(244, 114, 182, 0.65);
+}
+
+.segment-ending:hover {
+  background: rgba(236, 72, 153, 0.18);
+  border-color: #f472b6;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .episode-segments {
+    gap: 6px;
+  }
+
+  .segment-badge {
+    padding: 5px 9px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .segment-icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Badge de duración del episodio */
+.duration-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 5px 10px;
+
+  background: rgba(0, 123, 255, 0.10);
+  border: 1px solid rgba(0, 140, 255, 0.45);
+  border-radius: 8px;
+
+  color: #7dd3fc;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.duration-badge:hover {
+  background: rgba(0, 123, 255, 0.18);
+  border-color: #008cff;
+}
+
+.duration-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.duration-value {
+  color: #bae6fd;
+  font-weight: 600;
+}

@@ -1,0 +1,67 @@
+videos_list:
+    path: /videos
+    controller: App\Controller\Videos\VideosController::list
+    methods: GET
+
+videos_create:
+    path: /videos
+    controller: App\Controller\Videos\VideosController::create
+    methods: POST
+
+#videos_show:
+#    path: /videos/{id}
+#    controller: App\Controller\Videos\VideosController::show
+#    methods: GET
+
+videos_update:
+    path: /videos/{id}
+    controller: App\Controller\Videos\VideosController::update
+    methods: PATCH
+
+videos_delete:
+    path: /videos/{id}
+    controller: App\Controller\Videos\VideosController::delete
+    methods: DELETE
+
+videos_show_public:
+    path: /videos/public/{publicId}
+    controller: App\Controller\Videos\VideosController::showByPublicId
+    methods: GET
+    requirements:
+        publicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+
+videos_show:
+    path: /videos/{id}
+    controller: App\Controller\Videos\VideosController::show
+    methods: GET
+    requirements:
+        id: '[1-9][0-9]*'
+
+video_sources_create:
+    path: /videos/public/{publicId}/sources
+    controller: App\Controller\Videos\VideoSourceController::create
+    methods: POST
+    requirements:
+        publicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+
+video_tracks_admin_list:
+    path: /video-sources/{sourcePublicId}/tracks
+    controller: App\Controller\Videos\VideoTrackController::list
+    methods: GET
+    requirements:
+        sourcePublicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+
+video_tracks_admin_update:
+    path: /video-sources/{sourcePublicId}/tracks/{trackId}
+    controller: App\Controller\Videos\VideoTrackController::update
+    methods: PATCH
+    requirements:
+        sourcePublicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'
+        trackId: '[1-9][0-9]*'
+
+video_tracks_subtitle_create:
+    path: /video-sources/{sourcePublicId}/subtitles
+    controller: App\Controller\Videos\VideoTrackController::uploadSubtitle
+    methods: POST
+    requirements:
+        sourcePublicId: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}'

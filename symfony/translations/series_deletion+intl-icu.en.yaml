@@ -1,0 +1,2 @@
+untitled: 'Untitled series'
+confirmation: 'Are you sure you want to delete “{title}”? This will delete {seasonCount, plural, one {# season} other {# seasons}} and {videoCount, plural, one {# video} other {# videos}}, along with their translations, tracks, playback progress and associated preferences. This action cannot be undone.'

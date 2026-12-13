@@ -1,0 +1,2 @@
+# Los scripts de Ubuntu/WSL deben conservar LF aunque Git use autocrlf en Windows.
+frontend/scripts/*.sh text eol=lf

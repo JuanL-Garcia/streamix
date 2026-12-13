@@ -1,0 +1,38 @@
+seasons_list:
+    path: /seasons
+    controller: App\Controller\Seasons\SeasonsController::list
+    methods: GET
+
+seasons_create:
+    path: /seasons
+    controller: App\Controller\Seasons\SeasonsController::create
+    methods: POST
+
+seasons_upload_poster:
+    path: /seasons/{id}/poster
+    controller: App\Controller\Series\SeriesPosterController::uploadSeason
+    methods: [POST]
+    requirements:
+        id: '\d+'
+
+seasons_show:
+    path: /seasons/{id}
+    controller: App\Controller\Seasons\SeasonsController::show
+    methods: GET
+
+seasons_update:
+    path: /seasons/{id}
+    controller: App\Controller\Seasons\SeasonsController::update
+    methods: PATCH
+
+seasons_delete:
+    path: /seasons/{id}
+    controller: App\Controller\Seasons\SeasonsController::delete
+    methods: DELETE
+
+seasons_deletion_preview:
+    path: /seasons/{id}/deletion-preview
+    controller: App\Controller\Seasons\SeasonsController::deletionPreview
+    methods: GET
+    requirements:
+        id: '\d+'

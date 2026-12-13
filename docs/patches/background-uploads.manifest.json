@@ -1,0 +1,57 @@
+[
+  {
+    "path": "frontend/src/app/AppRoutes.tsx",
+    "existing_file_unchanged": true,
+    "sha256_before": "5765d286aa5a9d00f418c486b3647a983c14e6a0cc58ceae483fc8124d1b9a7c"
+  },
+  {
+    "path": "frontend/src/shared/api/httpClient.ts",
+    "existing_file_unchanged": true,
+    "sha256_before": "8e26c6ef9bdbed51806f463cc56a33e72daf2265377d8be1fce2562aebceaa45"
+  },
+  {
+    "path": "frontend/src/features/admin/components/EpisodeUploadModal.tsx",
+    "existing_file_unchanged": true,
+    "sha256_before": "04af822fb7feeecf4eecf1f21a66b8c26f949359152808bd159e692bf59a1acc"
+  },
+  {
+    "path": "frontend/src/shared/api/uploadTransport.ts",
+    "existing_file_unchanged": true,
+    "sha256_before": null
+  },
+  {
+    "path": "frontend/src/shared/api/uploadTransport.test.ts",
+    "existing_file_unchanged": true,
+    "sha256_before": null
+  },
+  {
+    "path": "frontend/src/features/uploads/UploadQueue.ts",
+    "existing_file_unchanged": true,
+    "sha256_before": null
+  },
+  {
+    "path": "frontend/src/features/uploads/UploadQueue.test.ts",
+    "existing_file_unchanged": true,
+    "sha256_before": null
+  },
+  {
+    "path": "frontend/src/features/uploads/UploadContext.ts",
+    "existing_file_unchanged": true,
+    "sha256_before": null
+  },
+  {
+    "path": "frontend/src/features/uploads/UploadProvider.tsx",
+    "existing_file_unchanged": true,
+    "sha256_before": null
+  },
+  {
+    "path": "frontend/src/features/uploads/UploadProvider.test.tsx",
+    "existing_file_unchanged": true,
+    "sha256_before": null
+  },
+  {
+    "path": "frontend/e2e/background-upload.spec.ts",
+    "existing_file_unchanged": true,
+    "sha256_before": null
+  }
+]

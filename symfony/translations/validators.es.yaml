@@ -1,0 +1,18 @@
+"Title is required": "El título es obligatorio."
+"Age rating must be one of the following values: G, PG, PG-13, R, NC-17": "La clasificación por edad debe ser una de estas opciones: G, PG, PG-13, R, NC-17."
+"Poster must be a valid URL": "El póster debe ser una URL válida."
+
+series:
+  tags:
+    invalid: "Cada tag debe ser un texto válido."
+
+tag:
+  name:
+    required: "El nombre del tag es obligatorio."
+    min_length: "El nombre del tag debe tener al menos {{ limit }} caracteres."
+    max_length: "El nombre del tag no puede exceder {{ limit }} caracteres."
+  slug:
+    not_blank: "El slug del tag es obligatorio."
+    min_length: "El slug debe tener al menos {{ limit }} caracteres."
+    max_length: "El slug no puede exceder {{ limit }} caracteres."
+    unique: "El slug del tag ya está en uso."

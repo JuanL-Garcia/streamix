@@ -1,0 +1,21 @@
+# Complemento exclusivo de pruebas. Proyecto obligatorio: streamapp-auth-e2e.
+services:
+  php:
+    environment:
+      AUTH_E2E: '1'
+      APP_DEFAULT_LOCALE: es
+      FRONTEND_URL: http://localhost:15173
+      MAILER_DSN: smtp://mailpit:1025
+    command: [php, -S, '0.0.0.0:8080', -t, public, tests/Support/auth-e2e-router.php]
+    ports:
+      - '127.0.0.1:18081:8080'
+    depends_on:
+      mailpit:
+        condition: service_started
+  mailpit:
+    image: axllent/mailpit:v1.27
+    environment:
+      MP_MAX_MESSAGES: '100'
+      MP_SMTP_RELAY_ALL: 'false'
+    ports:
+      - '127.0.0.1:18025:8025'

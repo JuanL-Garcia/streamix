@@ -1,0 +1,60 @@
+.streamix-player-surface { container-type: inline-size; }
+.streamix-pause-info {
+    position: absolute; left: 0; top: 76px; bottom: 180px; z-index: 1;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    width: min(760px, 74%); box-sizing: border-box; padding: 24px 36px;
+    overflow: hidden; pointer-events: none; color: #fff;
+    background: linear-gradient(90deg, rgb(3 9 20 / 88%), rgb(3 9 20 / 45%) 72%, transparent);
+    animation: streamix-pause-appear 200ms ease;
+}
+.streamix-pause-info h2 {
+    margin: 0 0 20px; font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(26px, 4.5cqw, 62px); font-weight: 700; line-height: 1.05;
+    letter-spacing: -.035em; text-wrap: balance; text-shadow: 0 2px 20px #0009;
+    flex-shrink: 0;
+}
+.streamix-pause-info h2 > span { color: var(--player-accent, var(--color-streamix-accent, #35ceff)); }
+.streamix-pause-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: #bdcce0; font-size: 12px; flex-shrink: 0; }
+.streamix-pause-rating { padding: 3px 6px; border: 1px solid #3b5264; border-radius: 3px; font-size: 10px; }
+.streamix-pause-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 17px 0; flex-shrink: 0; }
+.streamix-pause-tags > span { padding: 4px 10px; border: 1px solid #224866; border-radius: 7px; background: #08203bba; font-size: 10px; color: #c5e5fb; }
+.streamix-pause-info > p {
+    margin: 0; max-width: 560px; color: #c9d5e5; font-size: 13px; line-height: 1.85;
+    white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical;
+}
+@keyframes streamix-pause-appear { from { opacity: 0; } to { opacity: 1; } }
+@container (max-width: 700px) {
+    .streamix-pause-info { width: 95%; padding: 16px 24px; }
+    .streamix-pause-info h2 { margin-bottom: 12px; }
+    .streamix-pause-tags { margin: 10px 0; }
+    .streamix-pause-info > p { font-size: 12px; line-height: 1.6; -webkit-line-clamp: 4; }
+}
+@media (prefers-reduced-motion: reduce) { .streamix-pause-info { animation: none; } }
+
+/* Landscape phones have plenty of width but little vertical space. */
+@media (orientation: landscape) and (max-height: 540px) {
+    .streamix-pause-info {
+        top: 60px; bottom: 136px;
+        width: min(920px, 96%); padding: 8px 20px;
+        justify-content: center;
+    }
+    .streamix-pause-info h2 {
+        font-size: clamp(18px, 5.5dvh, 28px);
+        line-height: 1.05; margin-bottom: 6px;
+        overflow-wrap: anywhere;
+    }
+    .streamix-pause-meta { gap: 8px; font-size: 11px; }
+    .streamix-pause-rating { padding: 2px 5px; font-size: 9px; }
+    .streamix-pause-tags { gap: 5px; margin: 6px 0; max-height: 22px; overflow: hidden; }
+    .streamix-pause-tags > span { padding: 2px 7px; font-size: 9px; }
+    .streamix-pause-info > p {
+        flex-shrink: 0; max-width: 740px;
+        font-size: 12px; line-height: 1.4; -webkit-line-clamp: 3;
+    }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+    .streamix-pause-info { padding: 4px 16px; }
+    .streamix-pause-info h2 { margin-bottom: 4px; }
+    .streamix-pause-tags { margin: 4px 0; }
+    .streamix-pause-info > p { font-size: 11px; -webkit-line-clamp: 2; }
+}

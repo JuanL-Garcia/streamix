@@ -1,0 +1,51 @@
+api_register:
+    path: /register
+    controller: App\Controller\Auth\RegisterController::register
+    methods: POST
+
+api_verify_email:
+    path: /verify-email
+    controller: App\Controller\Auth\VerifyEmailController::verifyUserEmail
+    methods: GET
+
+api_verify_email_resend:
+    path: /verify-email/resend
+    controller: App\Controller\Auth\ResendVerificationController::__invoke
+    methods: POST
+
+api_login:
+    path: /login
+    controller: App\Controller\Auth\LoginController::login
+    methods: POST
+
+api_me:
+    path: /me
+    controller: App\Controller\Auth\MeController::__invoke
+    methods: GET
+
+api_session_refresh:
+    path: /session/refresh
+    controller: App\Controller\Auth\SessionRefreshController::__invoke
+    methods: POST
+
+api_preferences_update:
+    path: /me/preferences
+    controller: App\Controller\Auth\MeController::updatePreferences
+    methods: PATCH
+
+api_account_credentials:
+    path: /me/credentials
+    controller: App\Controller\Auth\AccountController::credentials
+    methods: PATCH
+
+api_account_sessions:
+    path: /me/sessions
+    controller: App\Controller\Auth\AccountController::sessions
+    methods: GET
+
+api_account_session_revoke:
+    path: /me/sessions/{id}
+    controller: App\Controller\Auth\AccountController::revoke
+    methods: DELETE
+    requirements:
+        id: '\d+'

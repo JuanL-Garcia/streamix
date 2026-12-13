@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+# See also https://symfony.com/doc/current/service_container/import.html
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    app.media_progress_default_dsn: "redis://redis:6379?timeout=0.5&read_timeout=0.5"
+    app.default_locale: '%env(APP_DEFAULT_LOCALE)%'
+    app.supported_interface_locales: ['es', 'en']
+    app.frontend_url: '%env(FRONTEND_URL)%'
+    app.poster_directory: '%kernel.project_dir%/public/uploads/posters'
+    app.public_url: '%env(APP_PUBLIC_URL)%'
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Message'
+            - '../src/Kernel.php'
+
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+
+    App\EventSubscriber\:
+        resource: '../src/EventSubscriber/'
+        tags: ['kernel.event_subscriber']
+
+    App\Resolver\RequestDTOResolver:
+        tags:
+            - { name: controller.argument_value_resolver, priority: 50 }
+    
+    App\EventSubscriber\LocaleSubscriber:
+        arguments:
+#            $supportedLocales: ['es', 'en']
+            $supportedLocales: '%app.supported_interface_locales%'
+
+    App\Service\LocaleResolver:
+        arguments:
+            $defaultLocale: '%app.default_locale%'
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+    app.outbox.http_client:
+        class: Symfony\Contracts\HttpClient\HttpClientInterface
+        factory: ['@http_client', 'withOptions']
+        arguments:
+            -
+                timeout: 10
+                max_duration: 15
+    
+    app.outbox.mercure_hub:
+        class: Symfony\Component\Mercure\Hub
+        arguments:
+            $url: '%env(MERCURE_URL)%'
+            $jwtProvider: '@mercure.hub.default.jwt.provider'
+            $httpClient: '@app.outbox.http_client'
+    
+    app.playback.subscriber_jwt_factory:
+        class: Symfony\Component\Mercure\Jwt\LcobucciFactory
+        arguments:
+            $secret: '%env(MERCURE_SUBSCRIBER_JWT_SECRET)%'
+            $algorithm: 'hmac.sha256'
+            $jwtLifetime: 300
+
+    App\Service\InterfaceLocaleResolver:
+        arguments:
+            $supportedLocales: '%app.supported_interface_locales%'
+            $defaultLocale: '%app.default_locale%'
+
+    App\Controller\Auth\VerifyEmailController:
+        arguments:
+            $frontendUrl: '%app.frontend_url%'
+
+    App\Service\PendingVerificationContext:
+        arguments:
+            $cache: '@cache.pending_verification'
+
+    App\Controller\Series\SeriesPosterController:
+        arguments:
+            $posterDirectory: '%app.poster_directory%'
+            $publicUrl: '%app.public_url%'
+    # Password validation/change must not instantiate the SMTP transport.
+    # The verifier is initialized only when an email confirmation is actually sent.
+    App\Security\EmailVerifier:
+        lazy: true
+        arguments:
+            $sender: '%env(MAILER_FROM)%'

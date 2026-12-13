@@ -1,0 +1,205 @@
+auth:
+  login:
+    errors:
+      content_type: "Send the request with Content-Type: application/json."
+      invalid_json: "The request body contains invalid JSON."
+      invalid_body: "The request body must be a JSON object."
+      required_credentials: "Email and password are required and must be strings."
+      invalid_email: "Enter a valid email address."
+      invalid_credentials: "The email or password is incorrect."
+      email_not_verified: "You must verify your email address before signing in."
+
+  register:
+    errors:
+      validation: "Check the form fields."
+      email: "Enter a valid email address with no more than 180 characters."
+      username: "Enter a username between 1 and 100 characters."
+      password: "The password must contain at least 8 characters, no more than 72 bytes, and no null characters."
+      interface_locale: "Select an available interface language."
+      email_exists: "An account with this email address already exists."
+
+api:
+  documentation:
+    description: "Streaming system API documentation"
+
+  user:
+    list: "List users"
+    get: "Get user"
+
+  video:
+    list: "List videos"
+    get: "Get video"
+
+  test:
+    summary: "Test endpoint"
+    description: "This endpoint validates multilingual documentation"
+
+email:
+  verify:
+    subject: "Verify your email and get started with Streamix"
+    preheader: "Confirm your email address to activate your Streamix account."
+    tagline: "YOUR WORLD OF STREAMING"
+    title: "One more step to get started"
+    text: "Thanks for joining Streamix. Confirm your email address to activate your account and start enjoying."
+    button: "Verify my email"
+    expiration: "For your security, this link expires in %duration%."
+    fallback: "If the button does not work, use this link:"
+    fallback_link: "Open verification link"
+    ignore: "If you did not create this account, you can ignore this message."
+    footer: "Streamix · This message was sent automatically."
+  resend:
+    requested: "If an account with that email is awaiting verification, you will receive an activation link."
+    rate_limited: "You have made too many requests. Please wait before trying again."
+    context_invalid: "This request is no longer available. Sign in again to request another verification link."
+
+success:
+  ok: "Operation completed successfully."
+  created: "Resource created successfully."
+
+ok:
+  user:
+    registered: "User registered. Check your email to verify the account."
+  email:
+    verify:
+      process: "Email verified successfully."
+
+errors:
+  user:
+    exists: "The user already exists in the system."
+    not:
+      exists: "The user does not exist in the system."
+  duplicate: "The record already exists in the system."
+  not:
+    found: "Resource not found."
+  access:
+    denied: "Access denied."
+  internal:
+    server:
+      error: "An unexpected error occurred."
+  validation: "Data validation error."
+  data:
+    incomplete: "Required fields are missing."
+  json: "Invalid JSON."
+  invalid:
+    request: "Invalid request."
+    credentials: "Invalid credentials."
+  email:
+    not:
+      verified: "Email address has not been verified."
+    verify:
+      process: "Could not verify the email address."
+  max:
+    sessions:
+      reached: "You have reached the active session limit."
+  link:
+    invalid: "The link is invalid or has expired."
+  bad_request: "Invalid request."
+  server: "An unexpected error occurred."
+
+error:
+  bad_request: "Invalid request."
+  unauthorized: "Unauthorized."
+  forbidden: "Access denied."
+  not_found: "Resource not found."
+  conflict: "The request conflicts with the current state of the resource."
+  duplicate: "The record already exists in the system."
+  validation: "Data validation error."
+  server: "An unexpected error occurred."
+  jwt:
+    missing: "Token was not provided."
+    expired: "Token has expired."
+    invalid: "Token is invalid."
+
+request:
+  invalid_json: "Invalid JSON."
+  invalid:
+    json: "Invalid JSON."
+  invalid_tags: "One or more tags do not exist."
+
+validation:
+  error: "Data validation error."
+
+series:
+  created: "Series created successfully."
+  updated: "Series updated successfully."
+  deleted: "Series deleted successfully."
+  not_found: "Series not found."
+  tags:
+    invalid: "Each tag must be a valid string."
+
+tag:
+  created: "Tag created successfully."
+  updated: "Tag updated successfully."
+  deleted: "Tag deleted successfully."
+  not_found: "Tag not found."
+  slug_already_exists: "A tag with that slug already exists."
+  name:
+    required: "Tag name is required."
+    min_length: "Tag name must be at least {{ limit }} characters long."
+    max_length: "Tag name cannot be longer than {{ limit }} characters."
+  slug:
+    not_blank: "Tag slug is required."
+    min_length: "Tag slug must be at least {{ limit }} characters long."
+    max_length: "Tag slug cannot be longer than {{ limit }} characters."
+    unique: "Tag slug is already in use."
+
+tags:
+  created: "Tag created successfully."
+
+jwt:
+  missing: "Token was not provided."
+  expired: "Token has expired."
+  invalid: "Token is invalid."
+
+season_conflict:
+    number: 'The series already has a season with that number.'
+    name: 'The series already has a season with that name in the specified language.'
+    slug: 'The season slug is already in use for that language.'
+    translation: 'The season already has a translation for that language.'
+
+video_conflict:
+    number: 'The season already has a video with that episode number.'
+    slug: 'The video slug is already in use for that language.'
+    translation: 'The video already has a translation for that language.'
+
+video_source:
+    multipart_required: 'Send the file using multipart/form-data.'
+    upload_too_large: 'The file exceeds the allowed upload size.'
+
+video_track:
+    invalid_fields: 'The supplied track fields are invalid.'
+    invalid_locale: 'The track language is invalid.'
+    invalid_label: 'The label must contain between 1 and 120 valid characters.'
+    invalid_boolean: 'The value must be true or false.'
+    file_required: 'A subtitle file is required.'
+    invalid_file: 'Upload a nonempty UTF-8 SRT or VTT file up to 5 MiB.'
+    not_found: 'The requested source or track was not found.'
+    forced_subtitles_only: 'Only subtitle tracks can be forced.'
+    unsupported_content_type: 'The request content type is not supported.'
+
+playback:
+    invalid_fields: 'The request contains unsupported fields.'
+    invalid_uuid: 'The identifier is invalid.'
+    invalid_device: 'The device identifier is invalid.'
+    invalid_sequence: 'The sequence must be a valid positive integer.'
+    invalid_position: 'The position must be a non-negative integer.'
+    invalid_boolean: 'The field must contain true or false.'
+    invalid_track: 'The track identifier is invalid.'
+    track_unavailable: 'The track is unavailable for this video version.'
+    not_ready: 'The video is not ready for playback.'
+    source_changed: 'The video version changed. Refresh playback before saving.'
+    session_not_found: 'The playback session was not found.'
+    session_closed: 'The playback session is already closed.'
+    position_exceeds_duration: 'The position exceeds the video duration.'
+    json_required: 'The request must use application/json.'
+    invalid_json: 'The body must contain a valid JSON object.'
+
+media_delivery:
+    storage_unavailable: 'Playback storage is temporarily unavailable.'
+
+media_hls.metadata_unavailable: 'Playback metadata is not available yet or requires an update.'
+media.job_not_found: "The job was not found."
+media.retry_conflict: "The job can no longer be retried or already has an active or completed retry."
+media.subtitle_codec_unsupported: "The subtitle format cannot be converted to text."
+
+media.recovery_conflict: "The job is no longer running with an expired lease. Refresh the queue."

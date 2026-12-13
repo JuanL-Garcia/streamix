@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1"
+        >
+
+        <title>StreamApp — Prueba de reproducción</title>
+
+        <style>
+            body {
+                margin: 0;
+                background: #111827;
+                color: #f3f4f6;
+                font-family: system-ui, sans-serif;
+            }
+
+            main {
+                max-width: 1000px;
+                margin: 32px auto;
+                padding: 0 20px;
+            }
+
+            form, .controls {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: end;
+                gap: 12px;
+                margin: 20px 0;
+            }
+
+            label {
+                display: grid;
+                gap: 6px;
+            }
+
+            .field {
+                flex: 1 1 280px;
+            }
+
+            input, select, button {
+                padding: 10px;
+                border: 1px solid #64748b;
+                border-radius: 6px;
+                font: inherit;
+            }
+
+            button {
+                cursor: pointer;
+            }
+
+            button:disabled, select:disabled {
+                opacity: .55;
+                cursor: default;
+            }
+
+            video {
+                width: 100%;
+                max-height: 65vh;
+                background: black;
+            }
+
+            #status {
+                padding: 12px;
+                background: #1f2937;
+                border-radius: 6px;
+            }
+
+            #status[data-error="true"] {
+                color: #fecaca;
+                background: #450a0a;
+            }
+
+            .hint {
+                color: #cbd5e1;
+            }
+        </style>
+
+        {{ importmap('player-demo') }}
+    </head>
+
+    <body>
+        <main>
+            <h1>Prueba de reproducción</h1>
+
+            <p class="hint">
+                Introduce el UUID del video y un token vigente.
+                El token se conserva únicamente durante esta sesión de la página.
+            </p>
+
+            <form id="player-form">
+                <label class="field" for="video-id">
+                    UUID del video
+                    <input
+                        id="video-id"
+                        type="text"
+                        value="eadd2e5f-324d-48f3-88dc-1a79d9311ea6"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    >
+                </label>
+
+                <label class="field" for="access-token">
+                    Token Bearer
+                    <input
+                        id="access-token"
+                        type="password"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    >
+                </label>
+
+                <button type="submit">Cargar video</button>
+                <button id="clear-player" type="button">Limpiar</button>
+            </form>
+
+            <p id="status" role="status" aria-live="polite">
+                Esperando un video.
+            </p>
+
+            <video
+                id="player"
+                controls
+                playsinline
+                preload="metadata"
+                aria-label="Reproductor de prueba"
+            ></video>
+
+            <div class="controls">
+                <label for="audio-track">
+                    Audio
+                    <select id="audio-track" disabled>
+                        <option value="">Sin pistas cargadas</option>
+                    </select>
+                </label>
+
+                <label for="subtitle-track">
+                    Subtítulos
+                    <select id="subtitle-track" disabled>
+                        <option value="-1">Desactivados</option>
+                    </select>
+                </label>
+
+                <button id="backward" type="button" disabled>
+                    Retroceder 10 s
+                </button>
+
+                <button id="forward" type="button" disabled>
+                    Adelantar 10 s
+                </button>
+            </div>
+
+            <p id="position">00:00 / 00:00</p>
+
+            <section aria-label="Progreso guardado">
+                <h2>Seguir viendo</h2>
+
+                <p id="saved-progress" aria-live="polite">
+                    Todavía no se consultó el progreso.
+                </p>
+
+                <p id="save-status" role="status">
+                    Guardado inactivo.
+                </p>
+
+                <p id="live-status" role="status">
+                    Mercure desconectado.
+                </p>
+
+                <p class="hint">
+                    Las actualizaciones de otros dispositivos se muestran aquí.
+                    No cambian la posición del video que estás reproduciendo.
+                </p>
+            </section>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,8 @@
+/** Ajusta la superficie del video dentro del contenedor de reproducción. */
+.streamix-html-player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}

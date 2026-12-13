@@ -1,0 +1,47 @@
+:root{
+    --motion-fast: 140ms;
+    --motion-normal: 200ms;
+    --motion-easing: ease-out;
+}
+
+.ui-interactive{
+    transition:
+        color var(--motion-fast) var(--motion-easing),
+        background-color var(--motion-fast) var(--motion-easing),
+        border-color var(--motion-fast) var(--motion-easing);
+}
+
+.ui-enter{
+    animation: ui-enter var(--motion-normal) var(--motion-easing);
+}
+
+@keyframes ui-enter{
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Permite activar manualmente una presentación con menos efectos. */
+[data-effects="reduced"] .ui-enter {
+  animation: none;
+}
+
+[data-effects="reduced"] .ui-interactive {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-enter{
+        animation: none;
+    }
+
+    .ui-interactive{
+        transition: none;
+    }
+}

@@ -1,0 +1,133 @@
+/** Diccionario de seriesWorkspace: mantiene las mismas claves en español e inglés para traducir la interfaz. */
+const es = {
+  editVideo: 'Editar video',
+  videoSaved: 'Video actualizado correctamente.',
+  videoPreview: 'Vista previa del video',
+  previewUnavailable:
+    'La vista previa estará disponible cuando termine el procesamiento. Si ya terminó, vuelve a abrir el editor. Usa un navegador compatible con HLS y MediaSource.',
+  introStart: 'Inicio de intro (segundos)',
+  introEnd: 'Fin de intro (segundos)',
+  creditsStart: 'Inicio de créditos (segundos)',
+  creditsEnd: 'Fin de créditos (segundos)',
+  captureTime: 'Usar tiempo actual',
+  markersHelp:
+    'Opcionales. Completa inicio y fin de cada tramo o deja ambos vacíos. Los tiempos se guardan en segundos.',
+  markersInvalid:
+    'Revisa los tiempos: inicio y fin son obligatorios por tramo, el fin debe ser mayor al inicio y no exceder la duración. Los créditos deben ir después de la intro.',
+  selectTags: 'Seleccionar etiquetas',
+  selectedTags: 'Etiquetas seleccionadas',
+  noSelectedTags: 'Sin etiquetas seleccionadas.',
+  removeTag: 'Quitar etiqueta: {name}',
+  savingContent: 'Guardando…',
+  seriesSaved: 'La información de la serie se guardó correctamente.',
+  closeModal: 'Cerrar ventana',
+  newSeason: 'Nueva temporada',
+  editSeason: 'Editar temporada',
+  viewSeason: 'Ver',
+  seasonDetails: 'Información de la temporada',
+  seasonNumber: 'Número de temporada',
+  seasonName: 'Nombre de la temporada',
+  seasonPublication: 'Publicar temporada',
+  seasonPoster: 'Póster de la temporada',
+  saveSeason: 'Guardar temporada',
+  seasonSaved: 'La temporada se guardó correctamente.',
+  seasonSaveFailed: 'No pudimos guardar la temporada. Revisa los datos e intenta nuevamente.',
+  seasonPosterFailed:
+    'La temporada se guardó, pero el póster no pudo subirse. Reintenta aquí sin crear otra temporada.',
+  seasonsLoading: 'Cargando temporadas…',
+  seasonsLoadFailed: 'No pudimos cargar las temporadas.',
+  seasonsEmpty: 'Esta serie todavía no tiene temporadas.',
+  contentConflict:
+    'Hay un conflicto con los datos existentes. Revisa el número y el nombre e intenta nuevamente.',
+  episodes: 'Episodios',
+  episodesLoading: 'Cargando episodios…',
+  episodesLoadFailed: 'No pudimos cargar los episodios.',
+  episodesEmpty: 'Esta temporada todavía no tiene episodios.',
+  selectSeasonHelp: 'Selecciona Ver en una temporada para consultar sus episodios y subir videos.',
+  uploadVideo: 'Subir video',
+  videoDetails: 'Información del episodio',
+  videoTitle: 'Título del episodio',
+  episodeNumber: 'Número de episodio',
+  videoDuration: 'Duración (segundos)',
+  videoFile: 'Archivo de video',
+  videoFileAction: 'Seleccionar archivo de video',
+  videoDropHelp: 'Arrastra un video aquí o haz clic para seleccionarlo.',
+  videoFileHelp: 'Un archivo de video de hasta 20 GiB. No cierres esta ventana durante la subida.',
+  videoFileInvalid:
+    'Selecciona un único archivo de video válido, no vacío, de hasta 20 GiB y con nombre de hasta 255 caracteres.',
+  videoProcessingHelp:
+    'El archivo se analizará y procesará en segundo plano después de recibirse. Ingresa la duración en segundos; el contrato actual también permite 0.',
+  uploadingVideo: 'Subiendo archivo de video…',
+  videoUploaded:
+    'Archivo de video recibido. Su análisis y procesamiento continuarán en segundo plano.',
+  videoSaveFailed: 'No pudimos guardar el episodio. Revisa los datos e intenta nuevamente.',
+  videoUploadFailed:
+    'El episodio se guardó, pero falló la subida del archivo. Reintenta aquí para utilizar el mismo episodio.',
+}
+
+const en: Record<keyof typeof es, string> = {
+  editVideo: 'Edit video',
+  videoSaved: 'Video updated successfully.',
+  videoPreview: 'Video preview',
+  previewUnavailable:
+    'Preview is available after processing finishes. If it has finished, reopen the editor. Use a browser supporting HLS and MediaSource.',
+  introStart: 'Intro start (seconds)',
+  introEnd: 'Intro end (seconds)',
+  creditsStart: 'Credits start (seconds)',
+  creditsEnd: 'Credits end (seconds)',
+  captureTime: 'Use current time',
+  markersHelp:
+    'Optional. Enter both start and end for each section, or leave both empty. Times are saved in seconds.',
+  markersInvalid:
+    'Check the times: each section needs a start and end, end must follow start and stay within duration. Credits must follow the intro.',
+  selectTags: 'Select tags',
+  selectedTags: 'Selected tags',
+  noSelectedTags: 'No tags selected.',
+  removeTag: 'Remove tag: {name}',
+  savingContent: 'Saving…',
+  seriesSaved: 'The series information was saved successfully.',
+  closeModal: 'Close window',
+  newSeason: 'New season',
+  editSeason: 'Edit season',
+  viewSeason: 'View',
+  seasonDetails: 'Season information',
+  seasonNumber: 'Season number',
+  seasonName: 'Season name',
+  seasonPublication: 'Publish season',
+  seasonPoster: 'Season poster',
+  saveSeason: 'Save season',
+  seasonSaved: 'The season was saved successfully.',
+  seasonSaveFailed: 'We could not save the season. Check the details and try again.',
+  seasonPosterFailed:
+    'The season was saved, but the poster could not be uploaded. Retry here without creating another season.',
+  seasonsLoading: 'Loading seasons…',
+  seasonsLoadFailed: 'We could not load the seasons.',
+  seasonsEmpty: 'This series has no seasons yet.',
+  contentConflict:
+    'The details conflict with existing content. Check the number and name and try again.',
+  episodes: 'Episodes',
+  episodesLoading: 'Loading episodes…',
+  episodesLoadFailed: 'We could not load the episodes.',
+  episodesEmpty: 'This season has no episodes yet.',
+  selectSeasonHelp: 'Select View on a season to see its episodes and upload videos.',
+  uploadVideo: 'Upload video',
+  videoDetails: 'Episode information',
+  videoTitle: 'Episode title',
+  episodeNumber: 'Episode number',
+  videoDuration: 'Duration (seconds)',
+  videoFile: 'Video file',
+  videoFileAction: 'Select video file',
+  videoDropHelp: 'Drag a video here or click to select it.',
+  videoFileHelp: 'One video file up to 20 GiB. Keep this window open during the upload.',
+  videoFileInvalid:
+    'Select a single valid, non-empty video up to 20 GiB with a filename of up to 255 characters.',
+  videoProcessingHelp:
+    'The file will be analyzed and processed in the background after receipt. Enter the duration in seconds; the current contract also accepts 0.',
+  uploadingVideo: 'Uploading video file…',
+  videoUploaded: 'Video file received. Analysis and processing will continue in the background.',
+  videoSaveFailed: 'We could not save the episode. Check the details and try again.',
+  videoUploadFailed:
+    'The episode was saved, but the file upload failed. Retry here to use the same episode.',
+}
+
+export const seriesWorkspaceMessages = { es, en }

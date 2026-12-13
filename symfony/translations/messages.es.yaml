@@ -1,0 +1,205 @@
+auth:
+  login:
+    errors:
+      content_type: "Envía la solicitud con Content-Type: application/json."
+      invalid_json: "El cuerpo de la solicitud contiene JSON inválido."
+      invalid_body: "El cuerpo de la solicitud debe ser un objeto JSON."
+      required_credentials: "El correo y la contraseña son obligatorios y deben ser texto."
+      invalid_email: "Escribe un correo electrónico válido."
+      invalid_credentials: "El correo o la contraseña son incorrectos."
+      email_not_verified: "Debes verificar tu correo electrónico antes de iniciar sesión."
+
+  register:
+    errors:
+      validation: "Revisa los campos del formulario."
+      email: "Escribe un correo válido de máximo 180 caracteres."
+      username: "Escribe un nombre de usuario de entre 1 y 100 caracteres."
+      password: "La contraseña debe tener al menos 8 caracteres, máximo 72 bytes y no contener caracteres nulos."
+      interface_locale: "Selecciona un idioma de interfaz disponible."
+      email_exists: "Ya existe una cuenta con este correo electrónico."
+
+api:
+  documentation:
+    description: "Documentación API del sistema de streaming"
+
+  user:
+    list: "Listar usuarios"
+    get: "Obtener usuario"
+
+  video:
+    list: "Listar videos"
+    get: "Obtener video"
+
+  test:
+    summary: "Endpoint de prueba"
+    description: "Este endpoint valida la documentación multi idioma"
+
+email:
+  verify:
+    subject: "Verifica tu correo y comienza en Streamix"
+    preheader: "Confirma tu correo electrónico para activar tu cuenta de Streamix."
+    tagline: "TU MUNDO EN STREAMING"
+    title: "Un paso más para comenzar"
+    text: "Gracias por registrarte en Streamix. Confirma tu correo electrónico para activar tu cuenta y comenzar a disfrutar."
+    button: "Verificar mi correo"
+    expiration: "Por seguridad, este enlace caduca en %duration%."
+    fallback: "Si el botón no funciona, utiliza este enlace:"
+    fallback_link: "Abrir enlace de verificación"
+    ignore: "Si no creaste esta cuenta, puedes ignorar este mensaje."
+    footer: "Streamix · Este mensaje se envió automáticamente."
+  resend:
+    requested: "Si existe una cuenta pendiente de verificación con ese correo, recibirás un enlace para activarla."
+    rate_limited: "Has realizado demasiadas solicitudes. Espera antes de intentarlo nuevamente."
+    context_invalid: "Esta solicitud ya no está disponible. Inicia sesión nuevamente para solicitar otro enlace."
+
+success:
+  ok: "Operación exitosa."
+  created: "Recurso creado correctamente."
+
+ok:
+  user:
+    registered: "Usuario registrado. Revisa tu correo para verificar la cuenta."
+  email:
+    verify:
+      process: "Correo verificado correctamente."
+
+errors:
+  user:
+    exists: "El usuario ya existe en el sistema."
+    not:
+      exists: "El usuario no existe en el sistema."
+  duplicate: "El registro ya existe en el sistema."
+  not:
+    found: "Recurso no encontrado."
+  access:
+    denied: "Acceso denegado."
+  internal:
+    server:
+      error: "Ocurrió un error inesperado."
+  validation: "Error de validación de datos."
+  data:
+    incomplete: "Faltan campos requeridos."
+  json: "JSON inválido."
+  invalid:
+    request: "Petición inválida."
+    credentials: "Credenciales inválidas."
+  email:
+    not:
+      verified: "Correo electrónico no verificado."
+    verify:
+      process: "No fue posible verificar el correo."
+  max:
+    sessions:
+      reached: "Alcanzaste el límite de sesiones activas."
+  link:
+    invalid: "El enlace expiró o no es válido."
+  bad_request: "Solicitud inválida."
+  server: "Ocurrió un error inesperado."
+
+error:
+  bad_request: "Solicitud inválida."
+  unauthorized: "No autorizado."
+  forbidden: "Acceso denegado."
+  not_found: "Recurso no encontrado."
+  conflict: "La solicitud genera un conflicto con el estado actual del recurso."
+  duplicate: "El registro ya existe en el sistema."
+  validation: "Error de validación de datos."
+  server: "Ocurrió un error inesperado."
+  jwt:
+    missing: "Token no proporcionado."
+    expired: "Token expirado."
+    invalid: "Token inválido."
+
+request:
+  invalid_json: "JSON inválido."
+  invalid:
+    json: "JSON inválido."
+  invalid_tags: "Uno o más tags no existen."
+
+validation:
+  error: "Error de validación de datos."
+
+series:
+  created: "Serie creada correctamente."
+  updated: "Serie actualizada correctamente."
+  deleted: "Serie eliminada correctamente."
+  not_found: "Serie no encontrada."
+  tags:
+    invalid: "Cada tag debe ser un texto válido."
+
+tag:
+  created: "Tag creado correctamente."
+  updated: "Tag actualizado correctamente."
+  deleted: "Tag eliminado correctamente."
+  not_found: "Tag no encontrado."
+  slug_already_exists: "Ya existe un tag con ese slug."
+  name:
+    required: "El nombre del tag es obligatorio."
+    min_length: "El nombre del tag debe tener al menos {{ limit }} caracteres."
+    max_length: "El nombre del tag no puede exceder {{ limit }} caracteres."
+  slug:
+    not_blank: "El slug del tag es obligatorio."
+    min_length: "El slug debe tener al menos {{ limit }} caracteres."
+    max_length: "El slug no puede exceder {{ limit }} caracteres."
+    unique: "El slug del tag ya está en uso."
+
+tags:
+  created: "Tag creado correctamente."
+
+jwt:
+  missing: "Token no proporcionado."
+  expired: "Token expirado."
+  invalid: "Token inválido."
+
+season_conflict:
+    number: 'La serie ya tiene una temporada con ese número.'
+    name: 'La serie ya tiene una temporada con ese nombre en el idioma indicado.'
+    slug: 'El slug de la temporada ya está en uso para ese idioma.'
+    translation: 'La temporada ya tiene una traducción para ese idioma.'
+
+video_conflict:
+    number: 'La temporada ya tiene un video con ese número de episodio.'
+    slug: 'El slug del video ya está en uso para ese idioma.'
+    translation: 'El video ya tiene una traducción para ese idioma.'
+
+video_source:
+    multipart_required: 'Envía el archivo mediante multipart/form-data.'
+    upload_too_large: 'El archivo supera el tamaño permitido para la subida.'
+
+video_track:
+    invalid_fields: 'Los campos enviados para la pista no son válidos.'
+    invalid_locale: 'El idioma de la pista no es válido.'
+    invalid_label: 'La etiqueta debe contener entre 1 y 120 caracteres válidos.'
+    invalid_boolean: 'El valor debe ser verdadero o falso.'
+    file_required: 'Debes adjuntar un archivo de subtítulos.'
+    invalid_file: 'Adjunta un archivo SRT o VTT en UTF-8, no vacío y de hasta 5 MiB.'
+    not_found: 'No se encontró la fuente o la pista solicitada.'
+    forced_subtitles_only: 'La opción forzada solo se permite en subtítulos.'
+    unsupported_content_type: 'El tipo de contenido de la solicitud no es compatible.'
+
+playback:
+    invalid_fields: 'La solicitud contiene campos no permitidos.'
+    invalid_uuid: 'El identificador no es válido.'
+    invalid_device: 'El identificador del dispositivo no es válido.'
+    invalid_sequence: 'La secuencia debe ser un entero positivo válido.'
+    invalid_position: 'La posición debe ser un entero no negativo.'
+    invalid_boolean: 'El campo debe contener true o false.'
+    invalid_track: 'El identificador de pista no es válido.'
+    track_unavailable: 'La pista no está disponible para esta versión del video.'
+    not_ready: 'El video todavía no está disponible para reproducción.'
+    source_changed: 'La versión del video cambió. Actualiza la reproducción antes de guardar.'
+    session_not_found: 'No se encontró la sesión de reproducción.'
+    session_closed: 'La sesión de reproducción ya está cerrada.'
+    position_exceeds_duration: 'La posición supera la duración del video.'
+    json_required: 'La solicitud debe utilizar application/json.'
+    invalid_json: 'El cuerpo debe contener un objeto JSON válido.'
+
+media_delivery:
+    storage_unavailable: 'El almacenamiento de reproducción no está disponible temporalmente.'
+
+media_hls.metadata_unavailable: 'Los metadatos de reproducción todavía no están disponibles o requieren actualización.'
+media.job_not_found: "No se encontró la tarea."
+media.retry_conflict: "La tarea ya no admite reintento o tiene otro intento activo o completado."
+media.subtitle_codec_unsupported: "El formato de subtítulos no es compatible con la conversión a texto."
+
+media.recovery_conflict: "La tarea ya no está ejecutándose con un bloqueo vencido. Actualiza la cola."

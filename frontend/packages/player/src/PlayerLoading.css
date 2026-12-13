@@ -1,0 +1,50 @@
+/** Anima el símbolo de carga con los colores de Streamix mientras se esperan datos. */
+.streamix-player-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  display: grid;
+  place-items: center;
+
+  pointer-events: none;
+}
+
+.streamix-player-loading-icon {
+  width: clamp(64px, 7vw, 100px);
+  height: auto;
+  overflow: visible;
+
+  animation: streamix-loading-color 1.6s ease-in-out infinite;
+}
+
+@keyframes streamix-loading-color {
+  0%,
+  100% {
+    color: #fff;
+    filter: drop-shadow(0 0 4px rgb(255 255 255 / 20%));
+  }
+
+  50% {
+    color: var(--player-accent, var(--color-streamix-accent, #00baff));
+
+    filter: drop-shadow(0 0 16px rgb(0 186 255 / 55%));
+  }
+}
+
+.streamix-player-loading-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streamix-player-loading-icon {
+    animation: none;
+    color: var(--player-accent, var(--color-streamix-accent, #00baff));
+  }
+}
